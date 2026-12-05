@@ -57,9 +57,14 @@ button:disabled{opacity:.5;cursor:default}
       <label>Datei auswählen <input id="file" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values"></label>
     </div>
     <p class="muted" id="file-info">CSV, TSV oder TXT. Excel-Listen zuerst als CSV (UTF-8) speichern.</p>
-    <label for="roster">Oder Liste hier einfügen</label>
+    <div class="form-row">
+      <label>Screenshot auswählen <input id="screenshot" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"></label>
+    </div>
+    <p class="muted">PNG, JPG oder WebP. Schneide den Screenshot möglichst auf die Vornamenspalte zu. Du kannst ein Bild auch direkt in das Textfeld einfügen.</p>
+    <p id="ocr-status" class="status" role="status"></p>
+    <label for="roster">Liste einfügen oder erkannte Vornamen prüfen</label>
     <textarea id="roster" rows="4" placeholder="Ein Vorname pro Zeile oder Tabellenspalten mit Überschrift „Vorname“"></textarea>
-    <button class="primary" type="submit">Klasse speichern</button>
+    <button id="save-class" class="primary" type="submit">Klasse speichern</button>
     <p id="import-status" class="status" role="status"></p>
   </form>
 </details>
@@ -90,7 +95,7 @@ button:disabled{opacity:.5;cursor:default}
     <button id="delete-class" type="button">Klasse löschen</button>
   </div>
 </section>
-<p class="privacy">Die App speichert Vornamen und Sperren in diesem Browserprofil. Auf gemeinsam genutzten Geräten kannst du die Klasse nach Gebrauch löschen. Ein Favorit speichert die Adresse. Wenn du das Browserprofil wechselst oder Websitedaten löschst, importiere die Liste erneut.</p>
+<p class="privacy">Die App speichert Vornamen und Sperren in diesem Browserprofil. Auf gemeinsam genutzten Geräten kannst du die Klasse nach Gebrauch löschen. Screenshots werden im Browser gelesen. Beim ersten Einsatz lädt die App dafür die Texterkennung und ein Sprachmodell. Ein Favorit speichert die Adresse. Wenn du das Browserprofil wechselst oder Websitedaten löschst, importiere die Liste erneut.</p>
 <p id="storage-status" class="status error" role="status"></p>
 </main>
 <script>
@@ -102,6 +107,10 @@ const emptyState = () => ({classes: [], currentId: null});
 let state = emptyState();
 let lastAction = null;
 let pendingFile = 0;
+let loadingOcr = null;
+let recognizing = false;
+const ocrRoot = 'https://cdn.jsdelivr.net/npm/';
+const ocrVersion = '6.0.1';
 try {
   const saved = JSON.parse(localStorage.getItem(key));
   if (saved && Array.isArray(saved.classes)) state = saved;
@@ -264,6 +273,89 @@ function drawStudents(pool, count) {
   return shuffled.slice(0,count);
 }
 
+function loadOcr() {
+  if (!loadingOcr) {
+    loadingOcr = new Promise((resolve, reject) => {
+      const library = document.createElement('script');
+      library.src = ocrRoot + 'tesseract.js@' + ocrVersion + '/dist/tesseract.min.js';
+      library.integrity = 'sha384-r1ru3tcf6FhnCFR4B7pIFG+BhFF9LlFtz/P1y4pblWn3AGs9y3lBx5SKLNf4+rED';
+      library.crossOrigin = 'anonymous';
+      library.onload = () => resolve(window.Tesseract);
+      library.onerror = () => { library.remove(); reject(new Error('Texterkennung konnte nicht geladen werden.')); };
+      document.head.append(library);
+    }).catch(error => {
+      loadingOcr = null;
+      throw error;
+    });
+  }
+  return loadingOcr;
+}
+
+function screenshotLines(text) {
+  return text.split(/\r?\n/).map(line => line.trim().replace(/^\d{1,3}(?:[.) :–-]+|\t+)/, ''))
+    .filter(line => /\p{L}/u.test(line) && !firstNameHeaders.includes(normalize(line)) && !genericHeaders.includes(normalize(line)));
+}
+
+async function recognizeScreenshot(file) {
+  if (recognizing || !file) return;
+  const status = byId('ocr-status');
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    status.textContent = 'Wähle einen Screenshot als PNG, JPG oder WebP.';
+    return;
+  }
+  if (file.size > 12_000_000) {
+    status.textContent = 'Der Screenshot ist zu groß. Schneide ihn auf die Vornamenspalte zu.';
+    return;
+  }
+  recognizing = true;
+  pendingFile += 1;
+  const controls = ['file', 'screenshot', 'save-class'].map(byId);
+  controls.forEach(control => { control.disabled = true; });
+  status.textContent = 'Texterkennung wird vorbereitet …';
+  let worker;
+  try {
+    const ocr = await loadOcr();
+    worker = await ocr.createWorker('deu', 1, {
+      workerPath: ocrRoot + 'tesseract.js@' + ocrVersion + '/dist/worker.min.js',
+      corePath: ocrRoot + 'tesseract.js-core@6.0.0',
+      langPath: ocrRoot + '@tesseract.js-data/deu@1.0.0/4.0.0_best_int',
+      logger: update => {
+        if (update.status === 'recognizing text') {
+          status.textContent = 'Screenshot wird gelesen … ' + Math.round(update.progress * 100) + ' %';
+        }
+      }
+    });
+    await worker.setParameters({tessedit_pageseg_mode: ocr.PSM.SINGLE_BLOCK});
+    const result = await worker.recognize(file);
+    const lines = screenshotLines(result.data.text);
+    if (!lines.length) {
+      status.textContent = 'Keine lesbaren Namen erkannt. Versuche es mit einem schärferen Ausschnitt.';
+      return;
+    }
+    byId('roster').value = lines.join('\n');
+    status.textContent = lines.length + ' Zeilen erkannt. Prüfe Schreibweise und Vollständigkeit. Lass je Zeile nur einen Vornamen stehen.';
+    byId('roster').focus();
+  } catch {
+    status.textContent = 'Der Screenshot konnte nicht gelesen werden. Versuche es erneut oder füge die Namen als Text ein.';
+  } finally {
+    try { if (worker) await worker.terminate(); }
+    finally {
+      controls.forEach(control => { control.disabled = false; });
+      byId('screenshot').value = '';
+      recognizing = false;
+    }
+  }
+}
+
+byId('screenshot').addEventListener('change', event => recognizeScreenshot(event.target.files[0]));
+byId('roster').addEventListener('paste', event => {
+  const image = Array.from(event.clipboardData?.items || [])
+    .find(item => item.kind === 'file' && item.type.startsWith('image/'));
+  if (!image) return;
+  event.preventDefault();
+  recognizeScreenshot(image.getAsFile());
+});
+
 byId('file').addEventListener('change', async event => {
   const file = event.target.files[0];
   const request = ++pendingFile;
@@ -286,6 +378,7 @@ byId('file').addEventListener('change', async event => {
 });
 byId('class-form').addEventListener('submit', event => {
   event.preventDefault();
+  if (recognizing) return;
   const status = byId('import-status');
   try {
     const name = byId('class-name').value.trim();
@@ -301,6 +394,7 @@ byId('class-form').addEventListener('submit', event => {
     lastAction = null;
     persist();
     event.target.reset();
+    byId('ocr-status').textContent = '';
     status.textContent = students.length + ' Vornamen eingelesen.';
     byId('import').open = false;
     render();
