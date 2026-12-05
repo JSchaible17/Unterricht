@@ -36,7 +36,17 @@ button:disabled{opacity:.5;cursor:default}
 .tile[aria-pressed=true]{background:#e8e4ed!important;border-style:dashed;color:#4e4656}
 .tile.last:not([aria-pressed=true]){border:2px solid #635182}
 .result{background:#d7f799;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
-.result ol{margin:.65rem 0 0;padding-left:1.4rem;font-size:1.24rem;font-weight:800}
+.tile.drawing{outline:3px solid var(--violet);outline-offset:1px;box-shadow:3px 4px 0 #5a29cd75}
+.draw-progress{background:#e8ddff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.draw-progress h2{margin-bottom:.75rem}
+.progress-track{height:.6rem;overflow:hidden;border-radius:1rem;background:#cdb6f5}
+.progress-fill{width:100%;height:100%;border-radius:1rem;background:var(--violet);transform-origin:left;animation:draw-fill 1.8s linear both}
+@keyframes draw-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.progress-fill{animation:none;opacity:.55}}
+.result ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem;margin:.75rem 0 0;padding:0;list-style:none}
+.result li{display:flex;align-items:center;gap:.75rem;background:var(--paper);border:1px solid #6b7953;border-radius:.9rem;min-height:4.65rem;padding:.75rem}
+.result-rank{flex:none;display:grid;place-items:center;min-width:2.55rem;height:2.55rem;border-radius:.65rem;background:var(--ink);color:white;font-weight:800}
+.result-name{font-size:clamp(1.23rem,3vw,1.8rem);font-weight:850;line-height:1.16;overflow-wrap:anywhere;min-width:0}
 .form-row{display:flex;flex-wrap:wrap;gap:.7rem 1rem;margin-top:1rem;align-items:end}
 .status:empty{display:none}.status{margin-top:.7rem}
 .error{color:#982300}
@@ -82,8 +92,13 @@ button:disabled{opacity:.5;cursor:default}
   </div>
   <p id="draw-status" class="status error" role="status"></p>
 </section>
+<section class="draw-progress" id="draw-progress" hidden>
+  <h2>Die Namen werden ausgelost …</h2>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+</section>
+<p id="draw-announcement" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0"></p>
 <section class="result" id="result" hidden aria-live="polite">
-  <h2>Ausgelost</h2><ol id="result-list"></ol>
+  <h2>Ausgelost</h2><ol id="result-list" role="list"></ol>
   <div class="drawbar"><button id="undo" type="button">Ziehung rückgängig machen</button></div>
 </section>
 <section id="tiles-panel" hidden aria-labelledby="tiles-heading">
@@ -106,6 +121,7 @@ const colors = ['#ffd4eb', '#dcd0ff', '#d5f693', '#ffec9e', '#baeafc', '#ffc9ae'
 const emptyState = () => ({classes: [], currentId: null});
 let state = emptyState();
 let lastAction = null;
+let drawing = false;
 let pendingFile = 0;
 let loadingOcr = null;
 let recognizing = false;
@@ -225,6 +241,7 @@ function render() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tile';
+    button.dataset.studentId = String(student.id);
     button.style.backgroundColor = colors[index % colors.length];
     const label = document.createElement('b');
     label.textContent = student.label;
@@ -249,9 +266,16 @@ function render() {
   });
   if (lastAction) {
     const result = byId('result-list');
-    result.replaceChildren(...lastAction.students.map(student => {
+    result.replaceChildren(...lastAction.students.map((student, index) => {
       const item = document.createElement('li');
-      item.textContent = student.label;
+      const rank = document.createElement('span');
+      rank.className = 'result-rank';
+      rank.textContent = index + 1;
+      rank.setAttribute('aria-label', 'Position ' + (index + 1));
+      const name = document.createElement('span');
+      name.className = 'result-name';
+      name.textContent = student.label;
+      item.append(rank, name);
       return item;
     }));
   }
@@ -422,6 +446,7 @@ byId('count').addEventListener('change', event => {
   }
 });
 byId('draw').addEventListener('click', () => {
+  if (drawing) return;
   const entry = activeClass();
   const pool = eligible(entry);
   const amount = byId('count').valueAsNumber;
@@ -429,13 +454,45 @@ byId('draw').addEventListener('click', () => {
     byId('draw-status').textContent = 'Wähle eine ganze Anzahl von 1 bis ' + pool.length + '.';
     return;
   }
+  drawing = true;
   const students = drawStudents(pool, amount);
-  lastAction = {previous:entry.previous, students};
-  entry.previous = students.map(student => student.id);
-  entry.count = amount;
-  persist();
-  render();
-  byId('undo').focus();
+  const controls = ['import', 'draw-panel', 'tiles-panel'].map(byId);
+  controls.forEach(panel => { panel.inert = true; });
+  byId('draw-status').textContent = '';
+  byId('result').hidden = true;
+  byId('draw-progress').hidden = false;
+  byId('draw-announcement').textContent = 'Die Namen werden ausgelost.';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ids = new Set(pool.map(student => String(student.id)));
+  const tiles = Array.from(byId('tiles').children).filter(tile => ids.has(tile.dataset.studentId));
+  let highlight;
+  let timer;
+  if (!reducedMotion && tiles.length) {
+    let index = randomInt(tiles.length);
+    const tick = () => {
+      highlight?.classList.remove('drawing');
+      highlight = tiles[index];
+      highlight.classList.add('drawing');
+      index = (index + 1) % tiles.length;
+    };
+    tick();
+    timer = setInterval(tick, 115);
+  }
+
+  window.setTimeout(() => {
+    if (timer !== undefined) clearInterval(timer);
+    highlight?.classList.remove('drawing');
+    byId('draw-progress').hidden = true;
+    byId('draw-announcement').textContent = '';
+    lastAction = {previous:entry.previous, students};
+    entry.previous = students.map(student => student.id);
+    entry.count = amount;
+    persist();
+    controls.forEach(panel => { panel.inert = false; });
+    drawing = false;
+    render();
+    byId('undo').focus();
+  }, reducedMotion ? 650 : 1800);
 });
 byId('undo').addEventListener('click', () => {
   if (!lastAction) return;
