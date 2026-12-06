@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c30">
+  <title>Rechtsformen vergleichen</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142d23;background:#f1f5ee;line-height:1.55}
+    *{box-sizing:border-box}
+    body{margin:0}
+    main,footer{max-width:57rem;margin:auto;padding:2rem clamp(1rem,4vw,2rem)}
+    main{padding-top:clamp(2rem,7vw,5.25rem)}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(2.35rem,6.7vw,4.4rem);line-height:1.02;letter-spacing:-.05em;max-width:12ch}
+    h2{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.12;letter-spacing:-.028em}
+    .intro{max-width:53ch;margin-top:1.1rem;font-size:1.1rem;color:#354b41}
+    .choices{margin-top:2rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    .choice{display:flex;flex-direction:column;justify-content:space-between;gap:1.8rem;min-height:12.5rem;padding:1.35rem;border-radius:1.15rem;text-decoration:none;color:#fff;background:#123c30;border:2px solid transparent}
+    .choice.alt{background:#e5eec7;color:#223821}
+    .choice strong{display:block;font-size:clamp(1.55rem,4.4vw,2.5rem);line-height:1.13;overflow-wrap:anywhere;letter-spacing:-.025em}
+    .choice span{display:block;margin-top:.4rem;font-size:.98rem}
+    .choice .action{margin:0;font-weight:650}
+    a:focus-visible,summary:focus-visible{outline:3px solid #8a5700;outline-offset:4px}
+    .choice:hover{border-color:#7c9f70}
+    .back{display:inline-block;margin-bottom:1.05rem;color:#23503e;font-weight:650}
+    .panel h2:focus{outline:none}
+    .term-list{margin-top:1.55rem;display:grid;gap:.45rem}
+    .term{background:white;border:1px solid #d5e0d4;border-radius:.72rem;padding:.82rem 1rem}
+    .term dt{font-weight:750;color:#134472}
+    .term dd{margin:.16rem 0 0;font-size:1.02rem}
+    .exchange{margin-top:1.05rem;padding:.85rem 1rem;background:#e5eec7;border-left:4px solid #618434;border-radius:.4rem}
+    footer{padding-top:0;font-size:.88rem;color:#3e5548}
+    footer a{color:inherit}
+    [hidden]{display:none!important}
+    @media(max-width:35rem){.choices{grid-template-columns:1fr}.choice{min-height:9.5rem;gap:1rem}}
+  </style>
+</head>
+<body>
+  <main>
+    <section id="start" aria-labelledby="heading">
+      <h1 id="heading">Rechtsformen vergleichen</h1>
+      <p class="intro">Teilt euch auf. Jede Person öffnet eine andere Kachel und füllt ihre Spalte auf dem Arbeitsblatt aus.</p>
+      <nav class="choices" aria-label="Wähle deine Rechtsform">
+        <a class="choice" href="#einzelunternehmen">
+          <div><strong>Einzelunternehmen</strong><span>Am Beispiel von Puttwerk e. K.</span></div>
+          <span class="action">Merkmale lesen →</span>
+        </a>
+        <a class="choice alt" href="#gmbh">
+          <div><strong>GmbH</strong><span>Gesellschaft mit beschränkter Haftung</span></div>
+          <span class="action">Merkmale lesen →</span>
+        </a>
+      </nav>
+    </section>
+    <section class="panel" id="einzelunternehmen" aria-labelledby="einzel-heading" hidden>
+      <a class="back" href="#start">← Zur Auswahl</a>
+      <h2 tabindex="-1" id="einzel-heading">Einzelunternehmen</h2>
+      <p class="intro">Lukas Bergmann ist Inhaber von Puttwerk e. K. Lies die fünf Merkmale und notiere Stichworte in deiner Spalte.</p>
+      <dl class="term-list">
+        <div class="term"><dt>Geschäftsführung</dt><dd>Der Inhaber führt das Unternehmen. Bei Puttwerk entscheidet Lukas über die wichtigen Fragen.</dd></div>
+        <div class="term"><dt>Kapitalbeschaffung</dt><dd>Lukas kann eigenes Geld einsetzen und bei einer Bank einen Kredit aufnehmen.</dd></div>
+        <div class="term"><dt>Gewinnverteilung</dt><dd>Der Gewinn steht Lukas als Inhaber allein zu.</dd></div>
+        <div class="term"><dt>Haftung</dt><dd>Für Geschäftsschulden haftet Lukas mit seinem Geschäfts- und Privatvermögen.</dd></div>
+        <div class="term"><dt>Mindestkapital</dt><dd>Das Gesetz schreibt kein Mindestkapital vor.</dd></div>
+      </dl>
+      <p class="exchange"><strong>Danach im Team:</strong> Erklärt euch eure Ergebnisse. Ergänzt die jeweils andere Spalte.</p>
+    </section>
+    <section class="panel" id="gmbh" aria-labelledby="gmbh-heading" hidden>
+      <a class="back" href="#start">← Zur Auswahl</a>
+      <h2 tabindex="-1" id="gmbh-heading">Gesellschaft mit beschränkter Haftung</h2>
+      <p class="intro">GmbH ist die Abkürzung für diese Rechtsform. Lies die fünf Merkmale und notiere Stichworte in deiner Spalte.</p>
+      <dl class="term-list">
+        <div class="term"><dt>Geschäftsführung</dt><dd>Ein oder mehrere bestellte Geschäftsführer leiten das Unternehmen.</dd></div>
+        <div class="term"><dt>Kapitalbeschaffung</dt><dd>Die Gesellschafter bringen Einlagen ein. Auch die GmbH kann Kredite aufnehmen.</dd></div>
+        <div class="term"><dt>Gewinnverteilung</dt><dd>Wird Gewinn ausgezahlt, erhält jeder Gesellschafter normalerweise einen Teil entsprechend seinem Geschäftsanteil.</dd></div>
+        <div class="term"><dt>Haftung</dt><dd>Für Schulden der eingetragenen GmbH haftet die Gesellschaft mit ihrem Vermögen. Das Privatvermögen der Gesellschafter bleibt grundsätzlich geschützt.</dd></div>
+        <div class="term"><dt>Mindestkapital</dt><dd>Das Mindeststammkapital einer GmbH beträgt 25.000,00 €.</dd></div>
+      </dl>
+      <p class="exchange"><strong>Danach im Team:</strong> Erklärt euch eure Ergebnisse. Ergänzt die jeweils andere Spalte.</p>
+    </section>
+    <noscript>Aktiviere JavaScript, um die beiden Kacheln zu öffnen.</noscript>
+  </main>
+  <footer>
+    Grundlagen: <a href="https://www.existenzgruendungsportal.de/Navigation/DE/Gruendungswissen/Rechtsformen/rechtsformen">Existenzgründungsportal</a>
+    und <a href="https://www.gesetze-im-internet.de/gmbhg/">GmbH-Gesetz</a>.
+  </footer>
+  <script>
+    const start = document.getElementById('start');
+    const panels = Array.from(document.querySelectorAll('.panel'));
+
+    function showSelectedForm(focusHeading) {
+      const current = panels.find(panel => panel.id === location.hash.slice(1));
+      start.hidden = Boolean(current);
+      for (const panel of panels) panel.hidden = panel !== current;
+      if (focusHeading) {
+        const heading = (current || start).querySelector('h1, h2');
+        heading.tabIndex = -1;
+        heading.focus();
+        window.scrollTo(0, 0);
+      }
+    }
+
+    window.addEventListener('hashchange', () => showSelectedForm(true));
+    showSelectedForm(false);
+  </script>
+</body>
+</html>
