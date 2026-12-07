@@ -107,8 +107,10 @@ button:disabled{opacity:.5;cursor:default}
   <div id="tiles" class="grid"></div>
   <div class="drawbar">
     <button id="clear-blocks" type="button">Alle Sperren aufheben</button>
+    <button id="reset-class" type="button" aria-describedby="reset-hint">Alles zurücksetzen</button>
     <button id="delete-class" type="button">Klasse löschen</button>
   </div>
+  <p id="reset-hint" class="muted status">Setzt Ziehung, Sperren und Einstellungen der ausgewählten Klasse zurück. Die Namensliste bleibt gespeichert.</p>
 </section>
 <p class="privacy">Die App speichert Vornamen und Sperren in diesem Browserprofil. Auf gemeinsam genutzten Geräten kannst du die Klasse nach Gebrauch löschen. Screenshots werden im Browser gelesen. Beim ersten Einsatz lädt die App dafür die Texterkennung und ein Sprachmodell. Ein Favorit speichert die Adresse. Wenn du das Browserprofil wechselst oder Websitedaten löschst, importiere die Liste erneut.</p>
 <p id="storage-status" class="status error" role="status"></p>
@@ -506,6 +508,20 @@ byId('clear-blocks').addEventListener('click', () => {
   activeClass().blocked = [];
   persist();
   render();
+  byId('draw').focus();
+});
+byId('reset-class').addEventListener('click', () => {
+  const entry = activeClass();
+  if (!entry || drawing) return;
+  entry.blocked = [];
+  entry.previous = [];
+  entry.count = 1;
+  entry.skipLast = true;
+  lastAction = null;
+  byId('result-list').replaceChildren();
+  persist();
+  render();
+  byId('draw-announcement').textContent = 'Auslosung für ' + entry.name + ' zurückgesetzt.';
   byId('draw').focus();
 });
 byId('delete-class').addEventListener('click', () => {
