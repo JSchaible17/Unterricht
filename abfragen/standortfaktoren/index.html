@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mündliche Abfrage · Standortfaktoren</title>
+<style>
+:root{color-scheme:light;--ink:#172e35;--muted:#43616a;--brand:#14534e;--line:#cbdcd7;--wash:#edf5ee;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f1;color:var(--ink);font:1.05rem/1.5 system-ui,sans-serif}
+header{background:#123d3a;color:#fff;padding:1.15rem max(1.25rem,calc((100vw - 54rem)/2));display:flex;justify-content:space-between;align-items:center;gap:1rem}
+header span{font-size:.92rem;color:#dbefe6;text-align:right}
+main{width:min(54rem,calc(100% - 2rem));margin:2rem auto 3rem}
+article{background:var(--paper);border:1px solid var(--line);border-radius:1.3rem;padding:clamp(1.1rem,4vw,2.4rem);box-shadow:0 12px 30px #153d3710}
+h1,h2,p{margin:0 0 .85rem}
+h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.12;letter-spacing:-.04em}
+h2{font-size:1.25rem}
+.meta{color:var(--muted);font-size:.9rem;font-weight:650}
+progress{width:100%;height:.65rem;accent-color:var(--brand);margin:0 0 1.1rem}
+nav,.choices,.score{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+nav{justify-content:space-between;margin-top:1.35rem}
+button,input{font:inherit}
+button{color:var(--ink);background:#fff;border:1px solid #91ada6;border-radius:.65rem;padding:.55rem .85rem;min-height:44px;cursor:pointer}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:650}
+button[aria-pressed=true]{background:#d9efe3;border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);font-weight:700}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #ae5610;outline-offset:3px}
+input{display:block;width:min(28rem,100%);border:1px solid #91ada6;border-radius:.65rem;padding:.6rem;margin:.25rem 0 1rem}
+fieldset{border:1px solid var(--line);border-radius:.7rem;padding:.5rem .85rem .75rem;margin:.85rem 0;min-width:0}
+legend{font-weight:650;padding:0 .25rem}
+.stacked{display:grid;gap:.55rem}
+.stacked button{text-align:left}
+details,.case{background:var(--wash);border-radius:.75rem;padding:.85rem 1rem;margin:1rem 0}
+summary{cursor:pointer;font-weight:650;padding:.15rem 0}
+details ul{padding-left:1.3rem}
+.score strong{min-width:4.7rem;text-align:center}
+.result-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:.55rem 0}
+.total{font-size:2rem;font-weight:750;color:var(--brand)}
+.error{color:#8e2a13;margin-top:.7rem}
+.error:empty{display:none}
+@media(max-width:520px){header{padding:.8rem 1rem}main{margin-top:1rem}.choices button{flex:1}}
+body{background:radial-gradient(ellipse at 10% 12%,#deefe4 0,transparent 58%),#f7f6ee}
+header{background:#123d3a;border-bottom:4px solid #d59b52}
+article{border:none;border-top:5px solid #286a5d;box-shadow:0 12px 40px #173a3020}
+h1{color:#113d36;margin-bottom:1rem}
+.meta{color:#255c50}
+.intro{color:#144f45;background:#e5f1e7;border-radius:.65rem;display:inline-block;padding:.35rem .7rem;font-weight:700}
+.start-fields{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin:1.3rem 0 .4rem}
+.start-fields label{font-size:.92rem;font-weight:700}
+.start-fields input{width:100%;margin-bottom:.55rem;border-color:#78998f;background:#fbfdfb}
+button:hover:not(:disabled){box-shadow:0 0 0 2px #60978166}
+.total{background:#124a42;color:#fff;padding:.8rem 1rem;border-radius:.85rem;font-size:clamp(1.3rem,4vw,2rem)}
+.result-line{padding-top:.6rem;border-top:1px solid var(--line)}
+#app>details{margin:.4rem 0 .9rem}
+@media(max-width:520px){.start-fields{grid-template-columns:1fr;gap:.45rem}}
+textarea{display:block;width:100%;margin:.35rem 0 1rem;padding:.65rem;border:1px solid #78998f;border-radius:.65rem;color:var(--ink);font:inherit;resize:vertical}
+.criterion{background:white;margin:.6rem 0}
+.criterion legend{font-weight:550;font-size:.95rem}
+.result-evidence{list-style:none;padding:0;display:grid;gap:.75rem}
+.result-evidence li{border-left:3px solid #91ada6;padding-left:.75rem}
+</style>
+</head>
+<body>
+<header><strong>BwR · Mündliche Abfrage</strong><span id="status">Klasse 7</span></header>
+<main><article id="app"></article></main>
+<script>
+'use strict';
+
+// Aufgaben, Lösungen und Punktverteilung lassen sich in diesem Block bearbeiten.
+// LehrplanPLUS Bayern, Realschule BwR 7 (IIIa), LB 2 „Wirtschaftliches Handeln im Unternehmen“.
+// Inhalt Standortfaktoren, Kompetenz begründete Standortwahl. Abgerufen am 05.12.2026.
+// https://www.lehrplanplus.bayern.de/fachlehrplan/realschule/7/bwl-rechnungswesen/wpfg3a
+const tasks = [
+  {
+    title: 'Merkmale unterscheiden', type: 'oral', max: 2,
+    prompt: 'Nenne zwei unterschiedliche Merkmale harter Standortfaktoren.',
+    followUp: 'Nenne zwei unterschiedliche Merkmale weicher Standortfaktoren.',
+    rubric: ['Hart: gut messbar, objektiv vergleichbar oder wirtschaftlich berechenbar. Je 0,5 P pro passendem Merkmal, höchstens 1 P.', 'Weich: schwer messbar, subjektiv bewertet oder auf die Lebensqualität bezogen. Je 0,5 P pro passendem Merkmal, höchstens 1 P.']
+  },
+  {
+    title: 'Hart oder weich?', type: 'sort', max: 3,
+    prompt: 'Ordne die drei Standortfaktoren zu.',
+    items: ['Monatliche Hallenmiete', 'Als angenehm empfundenes Wohnumfeld', 'Nähe zu Lieferanten'],
+    keys: ['Hart', 'Weich', 'Hart']
+  },
+  {
+    title: 'Zuordnung begründen', type: 'oral', max: 2,
+    prompt: 'Begründe, warum die Hallenmiete ein harter Standortfaktor ist.',
+    followUp: 'Begründe, warum ein als angenehm empfundenes Wohnumfeld ein weicher Standortfaktor ist.',
+    rubric: ['Die monatliche Hallenmiete lässt sich in Euro angeben und objektiv vergleichen. (1 P)', 'Ob das Umfeld angenehm ist, hängt von der persönlichen Wahrnehmung ab. (1 P)']
+  },
+  {
+    title: 'Miete und Lieferwege', type: 'select', max: 2,
+    context: 'Ein Möbelhersteller kann eine sehr günstige Halle mieten. Die Lieferwege wären von dort deutlich länger.',
+    prompt: 'Wähle die zwei zutreffenden Aussagen aus.',
+    items: ['Durch die günstige Hallenmiete kann das Unternehmen Mietkosten sparen.', 'Die Halle mit der günstigsten Miete ist automatisch der beste Standort.', 'Die längeren Lieferwege sind ein weicher Standortfaktor.', 'Die längeren Lieferwege können die Transportkosten erhöhen.'],
+    keys: [0, 3]
+  },
+  {
+    title: 'Einen Standort empfehlen', type: 'oral', max: 2,
+    context: 'Eine Fahrradwerkstatt sucht einen Standort. Bei A ist die Miete niedriger. Standort B ist für Kundinnen und Kunden leichter erreichbar.',
+    prompt: 'Entscheide dich für Standort A oder B.',
+    followUp: 'Begründe deine Wahl. Erkläre, welchen Nachteil du dafür in Kauf nimmst.',
+    rubric: ['Vorteil für die Werkstatt erklärt: A senkt die laufenden Mietkosten oder B erleichtert den Besuch der Kundschaft. (1 P)', 'Nachteil der Wahl erklärt: A ist für die Kundschaft schwerer erreichbar oder B verursacht höhere Mietkosten. (1 P)']
+  },
+  {
+    title: 'Standorte für eine Bäckerei vergleichen', type: 'select', max: 3,
+    context: 'Eine Bäckerei beliefert morgens mehrere Filialen und verkauft auch direkt an Laufkundschaft. Standort A liegt günstig für die Lieferfahrten und hat eine niedrigere Miete. Standort B liegt an einer belebten Fußgängerzone und hat eine höhere Miete. Das Wohnumfeld bei B finden mehrere Beschäftigte besonders angenehm.',
+    prompt: 'Wähle die drei zutreffenden Aussagen aus.',
+    items: [
+      'A hat zwei harte Vorteile: die niedrigere Miete und die günstigeren Wege zu den Filialen.',
+      'Das als angenehm empfundene Wohnumfeld bei B ist ein harter Faktor, weil mehrere Beschäftigte ähnlich urteilen.',
+      'Die Lage von B kann für den Ladenverkauf günstiger sein, weil mehr Laufkundschaft vorbeikommt.',
+      'B ist für den Betrieb insgesamt günstiger, sobald im Laden mehr Kundschaft vorbeikommt.',
+      'Wenn Lieferkosten und Miete für den Betrieb besonders wichtig sind, sprechen die Angaben eher für A.',
+      'Für die Standortwahl genügt ein Vergleich der Miete, weil sich die beiden Standorte bei den Lieferwegen nicht unterscheiden.'
+    ],
+    keys: [0, 2, 4]
+  },
+  {
+    title: 'Aufwand beim Umzug', type: 'oral', max: 1, wholePointsOnly: true,
+    context: 'Eine Druckerei könnte in eine günstigere Halle umziehen. Am bisherigen Standort stehen ihre Druckmaschinen bereits einsatzbereit.',
+    prompt: 'Nenne einen Aufwand, der beim Umzug entstehen kann.',
+    rubric: ['Passender Aufwand genannt, etwa Abbau, Transport, Neuaufbau oder Produktionsunterbrechung. (1 P) Andernfalls 0 P.']
+  }
+];
+
+// Mindestpunktzahlen für Noten 1 bis 5. Darunter gilt Note 6.
+const gradeThresholds = [14, 12, 10, 7.5, 4.5];
+const gradeFor = score => {
+  const match = gradeThresholds.findIndex(minimum => score >= minimum);
+  return match < 0 ? 6 : match + 1;
+};
+
+const app = document.querySelector('#app');
+const status = document.querySelector('#status');
+const maximum = tasks.reduce((sum, task) => sum + task.max, 0);
+const format = value => value.toLocaleString('de-DE');
+let step = -1;
+let name = '';
+let className = '';
+let answers = tasks.map(() => []);
+let manual = tasks.map(task => task.rubric?.map(() => null) || []);
+let oralNotes = tasks.map(() => '');
+let overrides = tasks.map(() => null);
+
+function button(label, action, attrs = {}) {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.textContent = label;
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+  element.addEventListener('click', action);
+  return element;
+}
+
+function heading(text, meta = '') {
+  app.replaceChildren();
+  if (meta) {
+    const paragraph = document.createElement('p');
+    paragraph.className = 'meta';
+    paragraph.textContent = meta;
+    app.append(paragraph);
+  }
+  const title = document.createElement('h1');
+  title.tabIndex = -1;
+  title.textContent = text;
+  app.append(title);
+  title.focus();
+}
+
+function paragraph(text, className = '') {
+  const element = document.createElement('p');
+  element.className = className;
+  element.textContent = text;
+  app.append(element);
+  return element;
+}
+
+function rubric(task) {
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Lehrkraft · Erwartungshorizont und Bewertung';
+  details.append(summary);
+  const items = task.rubric || (task.type === 'sort'
+    ? task.items.map((item, index) => item + ' → ' + task.keys[index])
+    : task.keys.map(index => task.items[index]));
+  const list = document.createElement('ul');
+  for (const item of items) {
+    const line = document.createElement('li');
+    line.textContent = item;
+    list.append(line);
+  }
+  details.append(list);
+  return details;
+}
+
+function renderStart() {
+  status.textContent = 'Klasse 7';
+  heading('Standortfaktoren', 'BwR · Klasse 7');
+  paragraph(tasks.length + ' Aufgaben · ' + maximum + ' Punkte', 'intro');
+  paragraph('Ordne Beispiele zu und begründe Standortentscheidungen. Die Lehrkraft bewertet die mündlichen Antworten.');
+  const form = document.createElement('form');
+  const label = document.createElement('label');
+  label.htmlFor = 'person';
+  label.textContent = 'Name';
+  const input = document.createElement('input');
+  input.id = 'person';
+  input.autocomplete = 'off';
+  input.maxLength = 70;
+  input.placeholder = 'Vor- und Nachname';
+  const classLabel = document.createElement('label');
+  classLabel.htmlFor = 'classroom';
+  classLabel.textContent = 'Klasse';
+  const classInput = document.createElement('input');
+  classInput.id = 'classroom';
+  classInput.placeholder = 'z. B. 7d';
+  classInput.autocomplete = 'off';
+  classInput.maxLength = 20;
+  const fields = document.createElement('div');
+  fields.className = 'start-fields';
+  for (const [fieldLabel, field] of [[label, input], [classLabel, classInput]]) {
+    const group = document.createElement('div');
+    group.append(fieldLabel, field);
+    fields.append(group);
+  }
+  const start = document.createElement('button');
+  start.className = 'primary';
+  start.textContent = 'Abfrage starten';
+  form.append(fields, start);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    name = input.value.trim();
+    className = classInput.value.trim();
+    step = 0;
+    renderTask();
+  });
+  app.append(form);
+}
+
+function renderTask() {
+  const task = tasks[step];
+  status.textContent = 'Aufgabe ' + (step + 1) + ' von ' + tasks.length;
+  heading(task.title, (task.type === 'oral' ? 'Mündlich' : 'Am Bildschirm') + ' · ' + task.max + ' P');
+  const progress = document.createElement('progress');
+  progress.max = tasks.length;
+  progress.value = step + 1;
+  progress.setAttribute('aria-label', status.textContent);
+  app.append(progress);
+  if (task.context) paragraph(task.context, 'case');
+  const prompt = paragraph(task.prompt);
+  prompt.id = 'prompt';
+  if (task.followUp) paragraph(task.followUp);
+
+  if (task.type === 'oral') {
+    const detail = rubric(task);
+    detail.replaceChildren(detail.firstElementChild);
+    detail.append(oralNoteField(step));
+    task.rubric.forEach((criterion, index) => {
+      const field = document.createElement('fieldset');
+      field.className = 'criterion';
+      const legend = document.createElement('legend');
+      legend.textContent = criterion;
+      field.append(legend);
+      const choices = document.createElement('div');
+      choices.className = 'choices';
+      for (const point of (task.wholePointsOnly ? [0, 1] : [0, 0.5, 1])) {
+        const choice = button(format(point) + (point === 1 ? ' Punkt' : ' Punkte'), () => {
+          manual[step][index] = point;
+          for (const entry of choices.children) entry.setAttribute('aria-pressed', entry === choice);
+          error.textContent = '';
+        }, {'aria-pressed': manual[step][index] === point});
+        choices.append(choice);
+      }
+      field.append(choices);
+      detail.append(field);
+    });
+    app.append(detail);
+  } else if (task.type === 'sort') {
+    task.items.forEach((item, index) => {
+      const group = document.createElement('fieldset');
+      const legend = document.createElement('legend');
+      legend.textContent = item;
+      const choices = document.createElement('div');
+      choices.className = 'choices';
+      for (const value of ['Hart', 'Weich']) {
+        const choice = button(value, () => {
+          answers[step][index] = value;
+          for (const entry of choices.children) entry.setAttribute('aria-pressed', entry === choice);
+          error.textContent = '';
+        }, {'aria-pressed': answers[step][index] === value});
+        choices.append(choice);
+      }
+      group.append(legend, choices);
+      app.append(group);
+    });
+  } else {
+    const choices = document.createElement('div');
+    choices.className = 'stacked';
+    task.items.forEach((item, index) => {
+      const choice = button(item, () => {
+        const selected = answers[step];
+        if (selected.includes(index)) {
+          selected.splice(selected.indexOf(index), 1);
+        } else if (selected.length < task.keys.length) {
+          selected.push(index);
+        } else {
+          error.textContent = 'Wähle zuerst eine markierte Aussage ab.';
+          return;
+        }
+        choice.setAttribute('aria-pressed', selected.includes(index));
+        error.textContent = '';
+      }, {'aria-pressed': answers[step].includes(index)});
+      choices.append(choice);
+    });
+    app.append(choices);
+  }
+
+  const error = paragraph('', 'error');
+  error.setAttribute('role', 'alert');
+  const nav = document.createElement('nav');
+  const back = button('Zurück', () => { step -= 1; renderTask(); });
+  back.disabled = step === 0;
+  nav.append(back, button(step === tasks.length - 1 ? 'Auswertung öffnen' : 'Weiter', () => {
+    if (task.type === 'oral' && manual[step].includes(null)) {
+      app.querySelector('details').open = true;
+      error.textContent = 'Bitte für jedes Kriterium Punkte vergeben. Auch 0 Punkte sind möglich.';
+      return;
+    }
+    if (task.type === 'sort' && !task.items.every((_, index) => answers[step][index])) {
+      error.textContent = 'Ordne alle Standortfaktoren zu.';
+      return;
+    }
+    if (task.type === 'select' && answers[step].length !== task.keys.length) {
+      error.textContent = 'Wähle genau ' + (task.keys.length === 2 ? 'zwei' : 'drei') + ' Aussagen aus.';
+      return;
+    }
+    step += 1;
+    if (step === tasks.length) renderResults();
+    else renderTask();
+  }, {class: 'primary'}));
+  app.append(nav);
+}
+
+function oralNoteField(index) {
+  const field = document.createElement('div');
+  const label = document.createElement('label');
+  label.htmlFor = 'oral-note-' + index;
+  label.textContent = 'Mündliche Antwort festhalten (optional)';
+  const note = document.createElement('textarea');
+  note.id = label.htmlFor;
+  note.rows = 3;
+  note.maxLength = 1000;
+  note.value = oralNotes[index];
+  note.addEventListener('input', () => { oralNotes[index] = note.value; });
+  field.append(label, note);
+  return field;
+}
+
+function evidence(task, index) {
+  if (task.type === 'oral') {
+    return task.rubric.map((criterion, position) => ({
+      title: 'Kriterium ' + (position + 1),
+      description: criterion.replace(/ \(1 P\)$/, ''),
+      points: manual[index][position],
+      max: 1
+    }));
+  }
+  if (task.type === 'sort') {
+    return task.items.map((item, position) => ({
+      title: item,
+      description: 'Antwort: ' + answers[index][position] + ' · Lösung: ' + task.keys[position],
+      points: Number(answers[index][position] === task.keys[position]),
+      max: 1
+    }));
+  }
+  return task.items.map((item, position) => {
+    const correct = task.keys.includes(position);
+    const chosen = answers[index].includes(position);
+    return {
+      title: String.fromCharCode(65 + position) + '. ' + item,
+      description: (chosen ? 'Gewählt' : 'Nicht gewählt') + ' · ' + (correct ? 'Zutreffend' : 'Nicht zutreffend'),
+      points: Number(correct && chosen),
+      max: Number(correct)
+    };
+  });
+}
+
+function basePoints(task, index) {
+  return evidence(task, index).reduce((sum, item) => sum + item.points, 0);
+}
+
+function points(task, index) {
+  return overrides[index] ?? basePoints(task, index);
+}
+
+function adjustment(task, index) {
+  const base = basePoints(task, index);
+  const delta = points(task, index) - base;
+  if (!delta) return '';
+  return 'Manuelle Korrektur der Aufgabensumme: ' + (delta > 0 ? '+' : '') + format(delta) +
+    ' P (ursprünglich ' + format(base) + ' P)';
+}
+
+function renderResults() {
+  status.textContent = 'Auswertung';
+  heading(name ? 'Auswertung · ' + name : 'Auswertung');
+  if (className) paragraph('Klasse ' + className, 'meta');
+  const total = paragraph('', 'total');
+  total.setAttribute('aria-live', 'polite');
+  const totalScore = () => tasks.reduce((sum, task, index) => sum + points(task, index), 0);
+  const updateTotal = () => {
+    const score = totalScore();
+    total.textContent = format(score) + ' / ' + maximum + ' Punkte · Note ' + gradeFor(score);
+  };
+  updateTotal();
+  const key = document.createElement('details');
+  const keyTitle = document.createElement('summary');
+  keyTitle.textContent = 'Notenschlüssel ansehen';
+  const keyText = document.createElement('p');
+  keyText.textContent = gradeScale();
+  key.append(keyTitle, keyText);
+  app.append(key);
+  paragraph('Punkte lassen sich korrigieren. Bei der letzten Aufgabe sind nur ganze Punkte möglich.', 'meta');
+
+  tasks.forEach((task, index) => {
+    const row = document.createElement('div');
+    row.className = 'result-line';
+    const title = document.createElement('strong');
+    title.textContent = (index + 1) + '. ' + task.title;
+    const score = document.createElement('div');
+    score.className = 'score';
+    const value = document.createElement('strong');
+    const correction = document.createElement('p');
+    correction.className = 'meta';
+    const change = delta => {
+      overrides[index] = Math.max(0, Math.min(task.max, points(task, index) + delta));
+      refresh();
+      updateTotal();
+    };
+    const increment = task.wholePointsOnly ? 1 : 0.5;
+    const minus = button('−', () => change(-increment), {'aria-label': task.title + ' · Punkte senken'});
+    const plus = button('+', () => change(increment), {'aria-label': task.title + ' · Punkte erhöhen'});
+    function refresh() {
+      const current = points(task, index);
+      value.textContent = format(current) + ' / ' + task.max;
+      minus.disabled = current === 0;
+      plus.disabled = current === task.max;
+      correction.textContent = adjustment(task, index);
+      correction.hidden = !correction.textContent;
+    }
+    refresh();
+    score.append(minus, value, plus);
+    row.append(title, score);
+    const detail = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Antworten und Einzelpunkte ansehen';
+    detail.append(summary);
+    if (task.type === 'oral') detail.append(oralNoteField(index));
+    const list = document.createElement('ul');
+    list.className = 'result-evidence';
+    for (const item of evidence(task, index)) {
+      const entry = document.createElement('li');
+      const metric = item.max ? format(item.points) + ' / ' + item.max + ' P' : '0 P';
+      entry.textContent = item.title + ' · ' + item.description + ' · ' + metric;
+      list.append(entry);
+    }
+    detail.append(list, correction);
+    app.append(row, detail);
+  });
+
+  const nav = document.createElement('nav');
+  nav.append(button('PDF herunterladen', () => downloadPdf(totalScore()), {class: 'primary'}));
+  nav.append(button('Neue Abfrage', () => {
+    if (!window.confirm('Neue Abfrage starten und diese Auswertung verwerfen?')) return;
+    step = -1;
+    name = '';
+    className = '';
+    answers = tasks.map(() => []);
+    manual = tasks.map(task => task.rubric?.map(() => null) || []);
+    oralNotes = tasks.map(() => '');
+    overrides = tasks.map(() => null);
+    renderStart();
+  }));
+  app.append(nav);
+}
+
+function gradeScale() {
+  const scale = gradeThresholds.map((minimum, index) =>
+    'Note ' + (index + 1) + ' ab ' + format(minimum));
+  scale.push('Note 6 unter ' + format(gradeThresholds.at(-1)));
+  return scale.join(' · ');
+}
+
+function downloadPdf(score) {
+  // Standard-PDF-Schrift mit WinAnsi; alle PDF-Objekte bleiben ASCII-codiert.
+  function hex(text) {
+    return Array.from(text.normalize('NFC'), character => {
+      const code = character.codePointAt(0);
+      return (code >= 32 && code <= 255 ? code : 63).toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  const pages = [];
+  let stream = '';
+  let y;
+  function newPage() {
+    if (stream) pages.push(stream);
+    stream = '0.08 0.24 0.22 rg 44 799 507 4 re f\n';
+    y = 778;
+    line('BwR | Mündliche Abfrage · Standortfaktoren', 13, true);
+    line('Name: ' + (name || '-') + '    Klasse: ' + (className || '-'), 10);
+    line('Seite ' + (pages.length + 1), 9);
+    y -= 13;
+  }
+
+  function line(text, size = 10, bold = false, indent = 0) {
+    // Conservatively wrap before drawing, including long uninterrupted notes.
+    const limit = Math.floor((507 - indent) / (size * 0.69));
+    const chunks = text.split(/\r?\n/).flatMap(paragraph =>
+      paragraph.match(new RegExp('.{1,' + limit + '}(?:\\s|$)|.{1,' + limit + '}', 'gu')) || ['']);
+    for (const chunk of chunks) {
+      if (y < 48) newPage();
+      stream += 'BT /' + (bold ? 'B' : 'R') + ' ' + size +
+        ' Tf 1 0 0 1 ' + (44 + indent) + ' ' + y + ' Tm <' + hex(chunk.trim()) + '> Tj ET\n';
+      y -= size + 5;
+    }
+  }
+
+  newPage();
+  line('Auswertung · ' + new Date().toLocaleDateString('de-DE'), 14, true);
+  line(format(score) + ' / ' + maximum + ' Punkte · Note ' + gradeFor(score), 17, true);
+  line('Notenschlüssel: ' + gradeScale());
+  y -= 14;
+
+  tasks.forEach((task, index) => {
+    if (y < 150) newPage();
+    line((index + 1) + '. ' + task.title + '  |  ' + format(points(task, index)) +
+      ' / ' + task.max + ' Punkte', 13, true);
+    if (task.context) line(task.context);
+    line(task.prompt, 10, true);
+    if (task.followUp) line(task.followUp, 10, true);
+    if (task.type === 'oral') {
+      line('Mündliche Antwort: ' + (oralNotes[index].trim() || 'Nicht festgehalten.'));
+    }
+    for (const item of evidence(task, index)) {
+      const metric = item.max ? format(item.points) + ' / ' + item.max + ' P' : '0 P';
+      if (y < 85) newPage();
+      line(metric + ' | ' + item.title, 10, true, 10);
+      line(item.description, 10, false, 10);
+      y -= 3;
+    }
+    const correction = adjustment(task, index);
+    if (correction) line(correction, 10, true);
+    y -= 12;
+  });
+  pages.push(stream);
+
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [' + pages.map((_, index) => (5 + index * 2) + ' 0 R').join(' ') +
+      '] /Count ' + pages.length + ' >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+  ];
+  for (const page of pages) {
+    const contentId = objects.length + 2;
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources ' +
+      '<< /Font << /R 3 0 R /B 4 0 R >> >> /Contents ' + contentId + ' 0 R >>');
+    objects.push('<< /Length ' + page.length + ' >>\nstream\n' + page + 'endstream');
+  }
+  let pdf = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((object, index) => {
+    offsets.push(pdf.length);
+    pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+  });
+  const xref = pdf.length;
+  pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+  for (const offset of offsets) pdf += String(offset).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+  const url = URL.createObjectURL(new Blob([pdf], {type: 'application/pdf'}));
+  const link = document.createElement('a');
+  link.href = url;
+  const fileName = name.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}-]+/gu, '_').replace(/^_+|_+$/g, '');
+  link.download = 'Abfrage' + (fileName ? '_' + fileName : '') + '.pdf';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+renderStart();
+</script>
+</body>
+</html>
