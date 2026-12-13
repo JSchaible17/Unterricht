@@ -258,8 +258,11 @@ $('review').onclick = () => {
   if (checked.size !== documents.length) return;
   const rows = documents.map(entry => {
     const row = element('tr');
-    row.append(element('td', entry.title), element('td', fmt.format(entry.amountCents / 100)),
-      element('td', entry.category));
+    const amount = fmt.format(entry.amountCents / 100);
+    const name = element('th', entry.title);
+    name.scope = 'row';
+    row.append(name, element('td', entry.category === 'Vermögen' ? amount : '—'),
+      element('td', entry.category === 'Schulden' ? amount : '—'));
     return row;
   });
   $('result-rows').replaceChildren(...rows);
@@ -320,9 +323,9 @@ function installBonus(id, answer, retry, success) {
     }
   });
 }
-installBonus('bonus-stock', 'zaehlen', 'Schau auf den tatsächlich vorhandenen Bestand am Stichtag.',
-  'Richtig. Der tatsächliche Bestand wird hier durch Zählen ermittelt. Das ist körperliche Inventur.');
-installBonus('bonus-invoice', '0', 'Prüfe, ob die Rechnung am Stichtag noch unbezahlt ist.',
-  'Richtig. Am 21.12. sind aus dieser Rechnung 0 € offen. Für die Buchinventur zählt, was am Stichtag noch geschuldet wird.');
+installBonus('bonus-outgoing', 'Vermögen', 'Schau auf den Absender. Wer muss wem die 72,00 € zahlen?',
+  'Richtig. Der Golfclub muss Puttwerk noch 72,00 € zahlen. Dieser Anspruch heißt Forderung und gehört zum Vermögen.');
+installBonus('bonus-incoming', 'Schulden', 'Schau auf den Empfänger. Wer muss wem die 48,00 € zahlen?',
+  'Richtig. Puttwerk muss dem Lieferanten noch 48,00 € zahlen. Der offene Betrag gehört zu den Schulden.');
 snow();
 showIntro();

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102f28">
   <title>Buchinventur bei Puttwerk</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="belege.js"></script>
-  <script defer src="app.js?v=3"></script>
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
   <div class="winterscape" aria-hidden="true"><div id="snow"></div></div>
@@ -60,14 +60,18 @@
     </section>
 
     <section id="results" class="results" aria-labelledby="result-heading" hidden>
-      <div class="result-header">
-        <div><h2 id="result-heading" tabindex="-1">Deine Belegübersicht</h2><p>Stichtag 21.12.2026</p></div>
-        <span class="done-label">✓ 3 von 3 Belegen geprüft</span>
+      <div class="cork-board">
+        <div class="pinned-summary">
+          <div class="result-header">
+            <div><h2 id="result-heading" tabindex="-1">Gesamtübersicht der Belege</h2><p>Puttwerk e. K. · Stichtag 21.12.2026</p></div>
+            <span class="done-label">✓ 3 von 3 Belegen geprüft</span>
+          </div>
+          <div class="table-wrap">
+            <table class="inventory-summary"><thead><tr><th scope="col">Beleg</th><th scope="col">Vermögen</th><th scope="col">Schulden</th></tr></thead><tbody id="result-rows"></tbody></table>
+          </div>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table><thead><tr><th>Beleg</th><th>Betrag am Stichtag</th><th>Zuordnung</th></tr></thead><tbody id="result-rows"></tbody></table>
-      </div>
-      <p class="paper-note">Vergleiche bei der gemeinsamen Sicherung die drei Zeilen mit der Übersicht am Beamer. Übertrage danach zu jedem Beleg den Betrag und die Zuordnung auf dein Sicherungsblatt.</p>
+      <p class="paper-note"><strong>Für dein Sicherungsblatt:</strong> Vergleiche die drei Zeilen mit der Übersicht am Beamer. Trage danach bei jedem Beleg den Betrag ein und kreuze an, ob er zum Vermögen oder zu den Schulden gehört.</p>
 
       <form id="reason-form">
         <h3>Warum gehört der Betrag dorthin?</h3>
@@ -79,7 +83,11 @@
         <div id="reason-writing" hidden>
           <label for="reason-text">Deine Begründung</label>
           <p id="reason-starter" class="reason-starter"></p>
-          <textarea id="reason-text" rows="3" maxlength="400" required aria-describedby="reason-starter" placeholder="Schreibe hier deinen ganzen Satz."></textarea>
+          <div id="reason-help" class="reason-help">
+            <p><strong>Vermögen:</strong> Das Geld gehört Puttwerk oder Puttwerk hat Anspruch darauf.</p>
+            <p><strong>Schulden:</strong> Puttwerk muss das Geld noch an jemanden zahlen.</p>
+          </div>
+          <textarea id="reason-text" rows="3" maxlength="400" required aria-describedby="reason-starter reason-help" placeholder="Schreibe hier deinen ganzen Satz."></textarea>
         </div>
         <p id="reason-note" class="feedback" aria-live="polite"></p>
         <button id="compare-reason" class="button main-action" type="submit" disabled>Mit Beispielsatz vergleichen</button>
@@ -91,36 +99,52 @@
           <p>Mögliche Begründung: <span id="example-reason"></span></p>
           <button id="revise" class="button subtle" type="button">Satz überarbeiten</button>
         </div>
-        <details class="extension"><summary>Buchinventur und Stichtag</summary>
+      </div>
+      <section class="purpose-note" aria-labelledby="purpose-heading">
+        <h3 id="purpose-heading">Was bringen Lukas die Belege?</h3>
+        <p>Er erkennt, wie viel Geld auf dem Geschäftskonto liegt und welche Beträge Puttwerk noch zahlen muss. Zusammen mit den erfassten Lagerbeständen liefern ihm die Belege Angaben zum Vermögen und zu den Schulden für den Jahresabschluss.</p>
+      </section>
+      <details class="extension"><summary>Buchinventur und Stichtag</summary>
           <p>Bei der Buchinventur entnehmen wir Angaben zu Vermögen und Schulden den Unterlagen. Dazu gehören zum Beispiel Kontoauszüge und Rechnungen.</p>
           <p>Für die Inventur braucht Lukas auch die tatsächlich vorhandenen Bestände und ihre Werte. Einen Teil davon habt ihr im Versand bereits erfasst.</p>
           <p>Der Stichtag gibt an, für welches Datum die Angaben gelten. Für den Jahresabschluss braucht Puttwerk eine Übersicht über sein Vermögen und seine Schulden.</p>
-        </details>
-        <details class="extension bonus">
-          <summary>Zusatzaufgabe · Zwei neue Fälle</summary>
-          <p>Entscheide, welche Angabe Puttwerk für seine Inventur braucht. Prüfe jede Aufgabe einzeln.</p>
-          <form id="bonus-stock">
+      </details>
+      <details class="extension bonus">
+        <summary>Zusatzaufgabe · Zwei neue Rechnungen</summary>
+        <p>Beide Rechnungen sind am 21.12. offen. Entscheide für jede Rechnung: Gehört der Betrag für Puttwerk zum Vermögen oder zu den Schulden?</p>
+        <div class="bonus-grid">
+          <form id="bonus-outgoing">
+            <div class="invoice-slip">
+              <span>Ausgangsrechnung · RE-26-094</span>
+              <h3>Puttwerk → Golfclub Birkenhöhe</h3>
+              <p>Puttwerk hat dem Golfclub Zubehör geliefert und ihm die Rechnung geschickt.</p>
+              <strong>72,00 € offen</strong>
+            </div>
             <fieldset>
-              <legend>1. Im Regal liegen weitere Versandetiketten. Wie ermittelst du die Menge am Stichtag?</legend>
-              <label class="bonus-option"><input type="radio" name="answer" value="alt" required><span>Die Menge aus der alten Liste übernehmen.</span></label>
-              <label class="bonus-option"><input type="radio" name="answer" value="zaehlen"><span>Die tatsächlich vorhandenen Etiketten zählen.</span></label>
-              <label class="bonus-option"><input type="radio" name="answer" value="rechnung"><span>Die bestellte Menge aus der Lieferantenrechnung übernehmen.</span></label>
+              <legend>72,00 € zuordnen</legend>
+              <label class="bonus-option"><input type="radio" name="answer" value="Vermögen" required><span>Vermögen</span></label>
+              <label class="bonus-option"><input type="radio" name="answer" value="Schulden"><span>Schulden</span></label>
             </fieldset>
-            <button type="submit" class="button subtle">Fall 1 prüfen</button>
+            <button type="submit" class="button subtle">Ausgangsrechnung prüfen</button>
             <p class="feedback" aria-live="polite"></p>
           </form>
-          <form id="bonus-invoice">
+          <form id="bonus-incoming">
+            <div class="invoice-slip">
+              <span>Eingangsrechnung · RE-26-171</span>
+              <h3>Verpackungsbedarf → Puttwerk</h3>
+              <p>Der Lieferant hat Puttwerk Kartons geliefert und dafür eine Rechnung geschickt.</p>
+              <strong>48,00 € offen</strong>
+            </div>
             <fieldset>
-              <legend>2. Puttwerk hat eine Rechnung über 48 € am 20.12. vollständig bezahlt. Was ist am Stichtag 21.12. aus dieser Rechnung noch offen?</legend>
-              <label class="bonus-option"><input type="radio" name="answer" value="48-schulden" required><span>48 € Schulden</span></label>
-              <label class="bonus-option"><input type="radio" name="answer" value="48-vermoegen"><span>48 € Vermögen</span></label>
-              <label class="bonus-option"><input type="radio" name="answer" value="0"><span>0 € offen</span></label>
+              <legend>48,00 € zuordnen</legend>
+              <label class="bonus-option"><input type="radio" name="answer" value="Vermögen" required><span>Vermögen</span></label>
+              <label class="bonus-option"><input type="radio" name="answer" value="Schulden"><span>Schulden</span></label>
             </fieldset>
-            <button type="submit" class="button subtle">Fall 2 prüfen</button>
+            <button type="submit" class="button subtle">Eingangsrechnung prüfen</button>
             <p class="feedback" aria-live="polite"></p>
           </form>
-        </details>
-      </div>
+        </div>
+      </details>
     </section>
   </main>
 
