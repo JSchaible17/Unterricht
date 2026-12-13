@@ -29,11 +29,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .date span { font-size:.75rem; color:#466056; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
 .date strong { font-size:clamp(1rem,2vw,1.28rem); font-variant-numeric:tabular-nums; }
 .briefing { display:grid; grid-template-columns:1fr minmax(195px,245px); gap:17px 35px;
-  background:#112e27f5; color:#fbfbf2; padding:23px 24px 21px; border-bottom:1px solid #779384; }
+  background:linear-gradient(180deg,transparent 58%,#112e27e0),
+    linear-gradient(90deg,#112e27fa 0%,#112e27e8 46%,#112e277d 100%);
+  color:#fbfbf2; padding:23px 24px 21px; border-bottom:1px solid #779384; }
 h1,h2,h3,p { margin:0; }
 h1 { font-family:Georgia,serif; font-weight:500; line-height:1; font-size:clamp(2.6rem,6vw,4.7rem); letter-spacing:-.05em; }
 .brief-copy p { margin-top:.85rem; color:#e4eddc; font-size:clamp(.94rem,1.6vw,1.07rem); }
-.progress-box { align-self:center; padding:13px 15px; border:1px solid #6c897b; border-radius:10px; }
+.progress-box { align-self:center; padding:13px 15px; border:1px solid #6c897b; border-radius:10px; background:#112e27e2; }
 .progress-box div { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
 .progress-box span { color:#bcd3c6; font-size:.81rem; }
 progress { display:block; width:100%; margin-top:10px; height:7px; accent-color:#b6dfaf; }
@@ -72,7 +74,10 @@ progress::-webkit-progress-value { background:#b6dfaf; border-radius:12px; }
   background:linear-gradient(225deg,#cfbd9d 49%,#f1e7d0 50%); clip-path:polygon(0 0,100% 0,100% 100%); pointer-events:none; }
 .document-card .mini-brand { color:#16384a; font-weight:850; font-size:.9rem; }
 .document-card[data-id="rechnung"] .mini-brand { color:#9b542b; }
-.document-card .mini-title { display:block; font-family:Georgia,serif; line-height:1.03; font-size:clamp(1.13rem,2.1vw,1.75rem); margin:12px 0 8px; }
+.document-card .mini-title { display:block; font-family:Georgia,serif; line-height:1.06;
+  font-size:clamp(1.10rem,2vw,1.62rem); margin:12px 0 8px; hyphens:auto; overflow-wrap:anywhere; }
+.document-card[data-id="darlehen"] .mini-title,
+.document-card[data-id="rechnung"] .mini-title { font-size:clamp(1.04rem,1.8vw,1.35rem); }
 .document-card .mini-date { font-size:.75rem; color:var(--muted); }
 .mini-lines { display:grid; gap:4px; margin:11px 0 8px; }
 .mini-lines i { display:block; height:1px; background:#ced4c6; }
