@@ -190,6 +190,7 @@ function openDocument(item, card) {
   activeDocument = item;
   activeCard = card;
   $('document-title').textContent = item.title;
+  $('loan-definition').hidden = item.id !== 'darlehen';
   $('case-hint').textContent = item.hint;
   form.reset();
   form.querySelector('details').open = false;

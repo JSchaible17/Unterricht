@@ -7,7 +7,7 @@
   <title>Buchinventur bei Puttwerk</title>
   <link rel="stylesheet" href="style.css?v=4">
   <script defer src="belege.js"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <div class="winterscape" aria-hidden="true"><div id="snow"></div></div>
@@ -154,6 +154,7 @@
       <article id="document-paper" class="document-paper" aria-label="Beleg"></article>
       <form id="check-form" class="analysis">
         <h3>Beleg prüfen</h3>
+        <p id="loan-definition" class="reason-help" hidden>Ein Darlehen ist Geld, das man sich leiht und zurückzahlen muss.</p>
         <label for="amount">Welcher Betrag gilt am 21.12.2026?</label>
         <div class="amount-input"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Betrag" required><span>€</span></div>
         <fieldset><legend>Wohin gehört der Betrag?</legend>
