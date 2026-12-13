@@ -255,24 +255,7 @@ window.addEventListener('resize', () => {
   for (const card of cards.values()) position(card, card.left, card.top);
 });
 $('review').onclick = () => {
-  $('results').hidden = false;
-  $('result-heading').focus({ preventScroll:true });
-  $('results').scrollIntoView({ block:'start' });
-};
-documents.forEach(item => {
-  const option = element('option', item.title);
-  option.value = item.id;
-  $('reason-case').append(option);
-});
-$('reason-form').addEventListener('submit', event => {
-  event.preventDefault();
   if (checked.size !== documents.length) return;
-  const item = documents.find(entry => entry.id === $('reason-case').value);
-  const reason = $('reason-text').value.trim();
-  if (!item || reason.split(/\s+/).length < 5) {
-    feedback('reason-note', 'Wähle einen Beleg und begründe deine Entscheidung in einem ganzen Satz.', 'error');
-    return;
-  }
   const rows = documents.map(entry => {
     const row = element('tr');
     row.append(element('td', entry.title), element('td', fmt.format(entry.amountCents / 100)),
@@ -280,19 +263,66 @@ $('reason-form').addEventListener('submit', event => {
     return row;
   });
   $('result-rows').replaceChildren(...rows);
+  $('results').hidden = false;
+  $('result-heading').focus({ preventScroll:true });
+  $('results').scrollIntoView({ block:'start' });
+};
+documents.forEach(item => {
+  const option = element('label', '', 'reason-option');
+  const input = element('input');
+  input.type = 'radio';
+  input.name = 'reason-case';
+  input.value = item.id;
+  input.required = true;
+  option.append(input, element('span', item.title));
+  $('reason-options').append(option);
+  input.addEventListener('change', () => {
+    $('reason-writing').hidden = false;
+    $('compare-reason').disabled = false;
+    const article = item.category === 'Vermögen' ? 'zum Vermögen' : 'zu den Schulden';
+    $('reason-starter').textContent = `Satzanfang: Der Betrag von ${fmt.format(item.amountCents / 100)} gehört ${article}, weil …`;
+    feedback('reason-note', '');
+  });
+});
+$('reason-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (checked.size !== documents.length) return;
+  const choice = $('reason-options').querySelector('input:checked')?.value;
+  const item = documents.find(entry => entry.id === choice);
+  const reason = $('reason-text').value.trim();
+  if (!item || reason.split(/\s+/).length < 5) {
+    feedback('reason-note', 'Wähle einen Beleg und begründe deine Entscheidung in einem ganzen Satz.', 'error');
+    return;
+  }
   $('given-reason').textContent = reason;
   $('example-reason').textContent = item.evidence;
   $('reason-form').hidden = true;
-  $('verified-results').hidden = false;
-  $('result-label').textContent = '3 Belege geprüft';
+  $('reason-comparison').hidden = false;
   feedback('reason-note', '');
-  $('result-heading').focus({ preventScroll:true });
-  $('results').scrollIntoView({ block:'start' });
+  $('comparison-heading').focus();
 });
 $('revise').onclick = () => {
-  $('verified-results').hidden = true;
+  $('reason-comparison').hidden = true;
   $('reason-form').hidden = false;
   $('reason-text').focus();
 };
+
+function installBonus(id, answer, retry, success) {
+  const exercise = $(id);
+  const explanation = exercise.querySelector('.feedback');
+  exercise.addEventListener('submit', event => {
+    event.preventDefault();
+    const correct = exercise.querySelector('input:checked')?.value === answer;
+    explanation.textContent = correct ? success : retry;
+    explanation.dataset.kind = correct ? 'ok' : 'error';
+    if (correct) {
+      exercise.querySelectorAll('input, button').forEach(control => { control.disabled = true; });
+    }
+  });
+}
+installBonus('bonus-stock', 'zaehlen', 'Schau auf den tatsächlich vorhandenen Bestand am Stichtag.',
+  'Richtig. Der tatsächliche Bestand wird hier durch Zählen ermittelt. Das ist körperliche Inventur.');
+installBonus('bonus-invoice', '0', 'Prüfe, ob die Rechnung am Stichtag noch unbezahlt ist.',
+  'Richtig. Am 21.12. sind aus dieser Rechnung 0 € offen. Für die Buchinventur zählt, was am Stichtag noch geschuldet wird.');
 snow();
 showIntro();
