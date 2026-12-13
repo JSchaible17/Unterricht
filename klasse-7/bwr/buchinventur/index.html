@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102f28">
+  <title>Buchinventur bei Puttwerk</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="belege.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="winterscape" aria-hidden="true"><div id="snow"></div></div>
+  <div id="intro" class="intro" aria-hidden="true" hidden>
+    <div class="mailbox">
+      <div class="mail-back"><i></i></div>
+      <div class="mail-front"><i></i><b></b></div>
+      <div class="envelope"><i></i><b></b></div>
+      <div class="loose-paper paper-left"></div>
+      <div class="loose-paper paper-center"></div>
+      <div class="loose-paper paper-right"></div>
+    </div>
+    <div class="landing"></div>
+  </div>
+  <button id="skip" class="skip" type="button" hidden>Intro überspringen</button>
+
+  <main class="workshop">
+    <header class="masthead">
+      <img class="puttwerk" src="assets/puttwerk-winter.webp" alt="Puttwerk">
+      <div class="date"><span>Stichtag</span><strong>21.12.2026</strong></div>
+    </header>
+    <section class="briefing" aria-labelledby="heading">
+      <div class="brief-copy">
+        <h1 id="heading">Buchinventur</h1>
+        <p>Ermittle, was die drei Belege über Puttwerk am Stichtag aussagen.</p>
+      </div>
+      <div class="progress-box">
+        <div><strong id="counter">0 von 3 Belegen</strong><span>geprüft</span></div>
+        <progress id="progress" value="0" max="3" aria-label="Geprüfte Belege"></progress>
+      </div>
+      <ol class="brief-steps">
+        <li><b>1</b><span>Beleg öffnen und Betrag am Stichtag finden.</span></li>
+        <li><b>2</b><span>Vermögen oder Schulden zuordnen.</span></li>
+        <li><b>3</b><span>Eine Entscheidung in einem Satz begründen.</span></li>
+      </ol>
+    </section>
+
+    <section class="desk-section" aria-labelledby="desk-heading">
+      <div class="desk-bar">
+        <div><h2 id="desk-heading">Packtisch</h2><p>Antippen zum Öffnen · Ziehen zum Verschieben</p></div>
+        <button id="reset-position" class="button subtle" type="button">Belege ordnen</button>
+      </div>
+      <div id="desk" class="desk" aria-label="Drei bewegliche Inventurbelege">
+        <div class="empty-state" aria-hidden="true"></div>
+      </div>
+      <div class="desk-footer">
+        <span id="desk-status" role="status">Öffne einen Beleg.</span>
+        <button id="review" class="button main-action" type="button" disabled>Zur Ergebnisübersicht</button>
+      </div>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="result-heading" hidden>
+      <div class="result-header">
+        <div><h2 id="result-heading" tabindex="-1">Deine Belegübersicht</h2><p>Stichtag 21.12.2026</p></div>
+        <span id="result-label" class="done-label"></span>
+      </div>
+      <form id="reason-form">
+        <h3>Begründe eine Zuordnung</h3>
+        <label for="reason-case">Wähle einen Beleg.</label>
+        <select id="reason-case" required><option value="">Beleg wählen</option></select>
+        <label for="reason-text">Begründe in einem ganzen Satz.</label>
+        <textarea id="reason-text" rows="3" maxlength="400" required placeholder="Der Betrag gehört zu …, weil …"></textarea>
+        <p id="reason-note" class="feedback" aria-live="polite"></p>
+        <button class="button main-action" type="submit">Begründung vergleichen</button>
+      </form>
+      <div id="verified-results" hidden>
+        <div class="table-wrap">
+          <table><thead><tr><th>Beleg</th><th>Betrag am Stichtag</th><th>Zuordnung</th></tr></thead><tbody id="result-rows"></tbody></table>
+        </div>
+        <div class="example-answer">
+          <h3>Vergleiche deine Begründung</h3>
+          <p>Dein Satz: <span id="given-reason"></span></p>
+          <p>Mögliche Begründung: <span id="example-reason"></span></p>
+          <button id="revise" class="button subtle" type="button">Satz überarbeiten</button>
+        </div>
+        <p class="paper-note">Vergleiche deine Übersicht bei der gemeinsamen Sicherung. Übertrage danach die bestätigten Angaben auf das Sicherungsblatt.</p>
+        <details class="extension"><summary>Zusatzaufgabe</summary><p>Die Bank stellt einen Kontoauszug und eine Darlehensübersicht aus. Erkläre, warum die Beträge trotzdem zu unterschiedlichen Gruppen gehören.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="document-dialog" aria-labelledby="document-title">
+    <div class="document-header"><h2 id="document-title"></h2><button id="close" type="button" class="button subtle">Schließen</button></div>
+    <div class="document-body">
+      <article id="document-paper" class="document-paper" aria-label="Beleg"></article>
+      <form id="check-form" class="analysis">
+        <h3>Beleg prüfen</h3>
+        <label for="amount">Welcher Betrag gilt am 21.12.2026?</label>
+        <div class="amount-input"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Betrag" required><span>€</span></div>
+        <fieldset><legend>Wohin gehört der Betrag?</legend>
+          <label><input type="radio" name="category" value="Vermögen" required>Vermögen</label>
+          <label><input type="radio" name="category" value="Schulden" required>Schulden</label>
+        </fieldset>
+        <details><summary>Hinweis anzeigen</summary><p id="case-hint"></p><p>Vermögen umfasst Werte des Betriebs. Schulden sind Beträge, die der Betrieb anderen noch zahlen muss.</p></details>
+        <p id="case-feedback" class="feedback" aria-live="polite"></p>
+        <button id="check" type="submit" class="button main-action">Prüfen</button>
+        <button id="back" type="button" class="button main-action" hidden>Zurück zum Packtisch</button>
+      </form>
+    </div>
+  </dialog>
+  <noscript>Für den interaktiven Belegtisch muss JavaScript aktiviert sein.</noscript>
+</body>
+</html>
