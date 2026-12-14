@@ -36,6 +36,7 @@
     .message { border-left: .3rem solid #629466; background: #edf5ea; padding: .65rem .9rem; margin: .75rem 0; }
     .message p { margin: .2rem 0; }
     .result { border-color: #7ca688; }
+    .progress { color: #315d46; font-weight: 700; margin: .5rem .15rem; }
     @media (max-width: 32rem) {
       main, header div { width: min(100% - 1rem, 56rem); }
       .step, .hero { padding-inline: .75rem; }
@@ -48,9 +49,10 @@
   <main>
     <div class="hero">
       <h1>Zwölf Putter bis Freitag</h1>
-      <p>Rettet den Auftrag. Arbeitet euch im Team bis zur Abholbestätigung vor.</p>
+      <p>Rettet den Auftrag. Sammelt die Fakten und schreibt am Ende die Antwort an den Golfclub.</p>
     </div>
     <div class="activity">
+      <p class="progress" id="fortschritt" aria-live="polite"></p>
       <form class="step" id="beschaffung" autocomplete="off">
         <h2 tabindex="-1">Beschaffung</h2>
         <p>Für zwölf Putter braucht die Werkstatt zwölf Schäfte. Auf Lager sind sechs.</p>
@@ -65,6 +67,7 @@
           <div><label for="bedarf">Wie viele Schäfte fehlen?</label><input id="bedarf" type="number" inputmode="numeric" min="0" max="12" required></div>
           <div><label for="schneller">Was kommt früher an?</label><select id="schneller" required><option value="">Auswählen</option><option>A</option><option>B</option></select></div>
           <div><label for="billiger">Was kostet weniger?</label><select id="billiger" required><option value="">Auswählen</option><option>A</option><option>B</option></select></div>
+          <div><label for="differenz">Wie viel spart Puttwerk mit B?</label><input id="differenz" type="number" inputmode="numeric" min="0" required> €</div>
         </div>
         <button type="submit">Prüfen und weiter</button>
         <output id="beschaffung-feedback" aria-live="polite"></output>
@@ -88,7 +91,7 @@
         <p>Bei Angebot B sind die Putter am Freitag um 14 Uhr fertig.</p>
         <div class="message"><p><strong>Neue Nachricht vom Golfclub</strong></p>
           <p>Am liebsten holen wir alle zwölf Putter am Freitag um 12 Uhr ab. Falls das zu früh ist, können wir auch um 16 Uhr kommen.</p></div>
-        <label for="kundentermin">Welche Abholzeit kann Felix bei Angebot B mit dem Golfclub vereinbaren?</label>
+        <label for="kundentermin">Bei Angebot B: Welche der vom Golfclub vorgeschlagenen Uhrzeiten passt?</label>
         <select id="kundentermin" required><option value="">Auswählen</option><option value="12">Freitag, 12 Uhr</option><option value="14">Freitag, 14 Uhr</option><option value="16">Freitag, 16 Uhr</option></select>
         <br><button type="submit">Prüfen und weiter</button>
         <output id="absatz-feedback" aria-live="polite"></output>
@@ -96,7 +99,7 @@
 
       <form class="step" id="leitung" autocomplete="off" hidden>
         <h2 tabindex="-1">Unternehmensleitung</h2>
-        <p>Jetzt entscheidet ihr, welchen Plan Lukas freigibt. Der Golfclub bevorzugt 12 Uhr und kann auch um 16 Uhr kommen.</p>
+        <p>Beide Wege sind möglich. Entscheidet, was für Puttwerk bei diesem Auftrag Vorrang hat. Wählt dann das passende Lieferangebot und den Abholtermin.</p>
         <table aria-label="Vergleich der beiden möglichen Angebote">
           <thead><tr><th scope="col">Angebot</th><th scope="col">Putter fertig</th><th scope="col">Mehrkosten</th></tr></thead>
           <tbody>
@@ -105,14 +108,26 @@
           </tbody>
         </table>
         <div class="questions">
-          <div><label for="angebot">Angebot freigeben</label><select id="angebot" required><option value="">Auswählen</option><option>A</option><option>B</option></select></div>
+          <div><label for="prioritaet">Was ist euch wichtiger?</label><select id="prioritaet" required><option value="">Auswählen</option><option value="A">Wunschtermin um 12 Uhr</option><option value="B">Mehrkosten gering halten</option></select></div>
+          <div><label for="angebot">Bei welchem Lieferanten bestellen?</label><select id="angebot" required><option value="">Auswählen</option><option>A</option><option>B</option></select></div>
           <div><label for="abholung">Abholzeit am Freitag</label><select id="abholung" required><option value="">Auswählen</option><option value="12">12 Uhr</option><option value="16">16 Uhr</option></select></div>
         </div>
-        <button type="submit">Auftrag abschließen</button>
+        <button type="submit">Entscheidung prüfen</button>
         <output id="leitung-feedback" aria-live="polite"></output>
       </form>
 
-      <section class="step result" id="ergebnis" hidden>
+<form class="step" id="antwort" autocomplete="off" hidden>
+  <h2 tabindex="-1">Antwort an den Golfclub</h2>
+  <div class="message"><p id="interner-plan"></p></div>
+  <label for="antwort-termin">Welchen Termin bestätigt Felix in seiner Nachricht?</label>
+  <select id="antwort-termin" required><option value="">Auswählen</option><option value="12">Freitag, 12 Uhr</option><option value="14">Freitag, 14 Uhr</option><option value="16">Freitag, 16 Uhr</option></select>
+  <label for="antwort-menge">Wie viele Putter stehen dann bereit?</label>
+  <select id="antwort-menge" required><option value="">Auswählen</option><option value="6">6 Putter</option><option value="12">12 Putter</option></select>
+  <br><button type="submit">Antwort prüfen</button>
+  <output id="antwort-feedback" aria-live="polite"></output>
+</form>
+
+<section class="step result" id="ergebnis" hidden>
         <h2 tabindex="-1">Euer Plan für den Golfclub</h2>
         <p id="freigabe"></p>
         <p id="bestaetigung"></p>
@@ -124,11 +139,12 @@
   <script>
     const byId = (id) => document.getElementById(id);
     const value = (id) => byId(id).value;
-    const steps = ['beschaffung', 'produktion', 'absatz', 'leitung', 'ergebnis'];
+    const steps = ['beschaffung', 'produktion', 'absatz', 'leitung', 'antwort', 'ergebnis'];
     const plans = { A: { kosten: '48,00 €', zeit: '12' }, B: { kosten: '15,00 €', zeit: '16' } };
 
     function showStep(id, focus = true) {
       steps.forEach((step) => { byId(step).hidden = step !== id; });
+      byId('fortschritt').textContent = id === 'ergebnis' ? 'Geschafft' : 'Schritt ' + (steps.indexOf(id) + 1) + ' von 5';
       if (focus) byId(id).querySelector('h2').focus();
     }
 
@@ -146,6 +162,7 @@
     connect('beschaffung', 'produktion', () => {
       if (value('bedarf') !== '6') return 'Zieht die Schäfte im Lager von den benötigten Schäften ab.';
       if (value('schneller') !== 'A' || value('billiger') !== 'B') return 'Vergleicht die Liefertermine und die Mehrkosten getrennt.';
+      if (Number(value('differenz')) !== 33) return 'Zieht die Mehrkosten von B von denen von A ab.';
       return '';
     });
 
@@ -157,18 +174,30 @@
       value('kundentermin') === '16'
         ? '' : 'Der Termin muss nach Fertigstellung liegen und für den Golfclub möglich sein.');
 
-    connect('leitung', 'ergebnis', () => {
-      const offer = value('angebot');
-      const time = value('abholung');
-      if (offer === 'B' && time === '12') return 'Bei B sind die letzten Putter um 12 Uhr noch in der Werkstatt.';
-      if (offer === 'A' && time === '16') return 'Bei A ist der frühere Wunschtermin des Golfclubs möglich.';
-      return '';
-    }, () => {
-      const offer = value('angebot');
-      const plan = plans[offer];
-      byId('freigabe').textContent = 'Lukas gibt Angebot ' + offer + ' frei. Die Mehrkosten betragen ' + plan.kosten + '.';
-      byId('bestaetigung').textContent = 'Felix bestätigt: „Alle zwölf Putter stehen am Freitag um ' + plan.zeit + ' Uhr zur Abholung bereit.“';
-    });
+function chosenPlan() {
+  return plans[value('angebot')];
+}
+
+connect('leitung', 'antwort', () => {
+  const offer = value('angebot');
+  const time = value('abholung');
+  if (offer !== value('prioritaet')) return 'Vergleicht eure Wahl mit dem, was euch wichtiger ist: Wunschtermin oder geringere Mehrkosten.';
+  if (time !== chosenPlan().zeit) return offer === 'B'
+    ? 'Bei B sind die Putter erst um 14 Uhr fertig. Der Golfclub kann auch um 16 Uhr kommen.'
+    : 'Mit A sind die Putter rechtzeitig für den gewünschten Termin um 12 Uhr fertig.';
+  return '';
+}, () => {
+  const plan = chosenPlan();
+  byId('interner-plan').textContent = 'Euer Plan: Angebot ' + value('angebot') + ' kostet ' + plan.kosten + ' zusätzlich. Abholung am Freitag um ' + plan.zeit + ' Uhr.';
+});
+
+connect('antwort', 'ergebnis', () =>
+  value('antwort-termin') === chosenPlan().zeit && value('antwort-menge') === '12'
+    ? '' : 'Vergleicht eure Antwort mit eurem Plan und der Bestellung des Golfclubs.', () => {
+  const plan = chosenPlan();
+  byId('freigabe').textContent = 'Puttwerk bestellt bei Angebot ' + value('angebot') + '. Mehrkosten: ' + plan.kosten + '.';
+  byId('bestaetigung').textContent = 'Felix bestätigt: „Alle zwölf Putter stehen am Freitag um ' + plan.zeit + ' Uhr zur Abholung bereit.“';
+});
 
     function reset(focus) {
       steps.slice(0, -1).forEach((id) => {
