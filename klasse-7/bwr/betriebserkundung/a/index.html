@@ -1,0 +1,68 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Puttwerk · Auftragsbüro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f1;color:#123b32;font:17px/1.43 -apple-system,BlinkMacSystemFont,Arial,sans-serif}header,section,footer,.row{display:flex;align-items:center;gap:14px}header{background:white;padding:5px 4%;border-bottom:1px solid #d5e0dc}header img{width:154px}button{font:inherit;font-weight:600;cursor:pointer;min-height:48px;color:inherit;background:white;border:none;border-radius:12px;padding:10px 16px;touch-action:manipulation}button:active{opacity:.74}header button{margin-left:auto;font-size:15px}main{width:93%;max-width:1130px;margin:20px auto}section{border-radius:18px;background:linear-gradient(90deg,#0b372e 67%,transparent 84%),url(felix.png) right 6%/32% auto no-repeat,#0b372e;padding:22px 28px;color:white}small{display:block;font-size:13px;font-weight:750;letter-spacing:1.6px;color:#cde888}h1{font-size:36px;margin:3px 0;line-height:1.2}h2{font-size:24px;line-height:1.25;margin:0 0 16px}article{display:grid;grid-template-columns:30% 1fr;border-radius:18px;overflow:hidden;background:white;margin:16px 0;box-shadow:0 3px 12px #163b3010}nav{background:#e2ebe6;padding:20px 14px}nav button{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;background:transparent}nav button.on,.primary{background:#105643;color:white}nav small{color:#45685b;margin:0 14px}nav span,.row span{display:block;font-size:15px;font-weight:400;opacity:.86}aside{padding:24px 28px;display:flex;flex-direction:column;min-height:357px}.row{padding-bottom:13px;border-bottom:1px solid #dee7e3}.row i,footer i{display:grid;place-items:center;background:#d9eedf;border-radius:50%;width:46px;height:46px;flex-shrink:0;font-style:normal;font-weight:700}.row time{margin-left:auto;color:#536c62;font-size:15px}p{margin:13px 0;max-width:65ch}aside>.primary{align-self:flex-end;margin-top:auto}footer{background:#fff7df;border-radius:14px;padding:14px 20px;color:#513e14}footer i{background:#ffdf88}.answer{border:2px solid #cdded6;text-align:left;margin:4px 0}.answer.ok{border-color:#098356;background:#e6f9ed}.answer.bad{border-color:#c66c24;background:#fff2df}#feedback{font-size:16px;font-weight:600}details{margin-top:12px}summary{cursor:pointer;font-weight:bold}
+@media(max-width:850px){article{display:block}nav{display:flex;gap:6px;padding:8px}nav small,nav span{display:none}nav button{padding:9px;margin:0;text-align:center;font-size:16px}section{background-size:auto,40% auto;background-image:linear-gradient(90deg,#0b372efc 15%,#0b372e55),url(felix.png)}}
+@media(max-width:570px){body{font-size:16px}header img{width:120px}header button{padding:6px}main{margin:10px auto}aside,section,footer{padding:16px}h1{font-size:28px}nav button{font-size:14px;padding:6px}nav button b{display:block}.row time{font-size:12px}.row i{display:none}article{margin:10px 0}footer i{display:none}}
+
+nav button:disabled{color:#49635b;background:#dae4df;cursor:default}
+nav button.done b{color:#147347}nav button.on b{color:white}
+aside{padding:18px 22px}p{margin:8px 0}h2{margin-bottom:10px;font-size:22px}
+.row{padding-bottom:8px}.task{border-top:1px solid #d6e0db;margin-top:8px;padding-top:12px}
+.opts{display:flex;gap:8px;margin-top:6px}.opts button{flex:1;text-align:center;padding:8px}
+.answer{display:block;width:100%;font-size:16px}.answer:disabled{opacity:1;color:#123b32}
+#feedback:empty{display:none}#feedback{margin:9px 0;color:#864111}
+.result{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#0c5a40;font-weight:600;margin-top:10px;font-size:16px}
+.result button{flex-shrink:0}.result:empty{display:none}details{font-size:16px;margin-top:6px}
+@media(min-width:851px) and (max-height:820px){header{padding-block:0}main{margin:10px auto}section{padding:12px 24px}h1{font-size:30px}article{margin:10px 0}footer{padding:9px 18px}aside{font-size:16px}nav button{padding:12px}}
+@media(max-width:600px){.opts,.result{display:block}.result button{margin-top:8px}aside{padding:14px}}
+</style>
+<header><img src="logo.png" alt="Puttwerk"><button onclick="start()">↻ &nbsp; Neu starten</button></header>
+<main><section><div><small>STATION A &nbsp; / &nbsp; AUFTRAG NR. 104</small><h1>Auftragsbüro</h1>Was hat Puttwerk dem Kunden zugesagt?</div></section>
+<article><nav aria-label="Auftrag bearbeiten"><small>POSTFACH</small>
+<button onclick="show(0)"><b>1</b> &nbsp; Kundenmail<span>Herr Berger</span></button>
+<button onclick="show(1)"><b>2</b> &nbsp; Antwort<span>Felix Wagner · Vertrieb</span></button>
+<button onclick="show(2)"><b>3</b> &nbsp; Zusage prüfen<span>Entscheidet im Team</span></button></nav>
+<aside aria-live="polite"></aside></article>
+<footer><i>A</i><div><strong>Erkundungsbogen · Zeile A</strong><br>Was macht das Auftragsbüro? Was muss bis wann passieren?</div></footer></main>
+<script>
+const box=document.querySelector('aside'),tabs=[...document.querySelectorAll('nav button')],foot=document.querySelector('footer div')
+const qs=[
+['Wann möchte Herr Berger den Putter bei sich haben?',['Donnerstag','Freitag','Samstag'],1,'Schaut nach, wann der Kunde den Putter haben möchte. Der Turniertag ist ein anderes Datum.','Freitag ist sein Wunschtermin.'],
+['An wen hat Felix den Auftrag weitergegeben?',['Werkstatt','Versand','Einkauf'],0,'Lest den zweiten Satz nach der Anrede noch einmal.','Die Werkstatt hat den Auftrag erhalten.'],
+['Was hat Felix zugesagt?',['Der Putter kommt am Freitag bei Herrn Berger an.','Die Montage beginnt am Freitag.','Puttwerk verschickt den Putter am Freitag.'],2,'Vergleicht den Wunsch des Kunden mit der Antwort von Felix. Was sagt Felix ausdrücklich zu?',''],
+['Welcher Satz belegt eure Entscheidung?',['„Am liebsten hätte ich ihn schon am Freitag bei mir.“','„Wir verschicken den Putter am Freitag.“','„Ich habe den Auftrag für einen Putter an unsere Werkstatt weitergegeben.“'],1,'Sucht in der Antwort von Felix nach der Stelle, die den Termin nennt.','Richtig belegt! Wann das Paket ankommt, bleibt offen.']]
+const mails=['Hallo liebes Puttwerk-Team,|ich möchte einen Putter für unser Turnier am Samstag bestellen. Am liebsten hätte ich ihn schon am Freitag bei mir. Können Sie mir das zusagen?|Viele Grüße · F. Berger','Hallo Herr Berger,|vielen Dank für Ihre Bestellung. Ich habe den Auftrag für einen Putter an unsere Werkstatt weitergegeben. Wir verschicken den Putter am Freitag.|Viele Grüße · Felix Wagner · Puttwerk']
+let unlocked,step
+function start(){unlocked=0;show(0)}
+function show(n){
+ if(n>unlocked)return
+ if(n===2&&unlocked>=3)n=3
+ step=n
+ tabs.forEach((b,i)=>{
+ b.disabled=i>unlocked
+ const done=i<2?i<unlocked:unlocked===4
+ b.className=(i===Math.min(n,2)?'on ':'')+(done?'done':'')
+ b.setAttribute('aria-pressed',i===Math.min(n,2))
+ b.querySelector('b').textContent=done?'✓':i+1
+ b.querySelector('span').textContent=b.disabled?'Noch gesperrt':['Herr Berger','Felix Wagner · Vertrieb','Entscheidet im Team'][i]
+ })
+ const q=qs[n]
+ box.innerHTML=(n<2?'<h2>'+(n?'Re: ':'')+'Bestellung für unser Turnier</h2><div class="row"><i>'+(n?'FW':'B')+'</i><div><strong>'+(n?'Felix Wagner · Vertrieb':'Herr Berger')+'</strong><span>An: '+(n?'Herr Berger':'Puttwerk · Auftragsbüro')+'</span></div><time>Do, '+(n?'09:24':'09:12')+' Uhr</time></div>'+mails[n].split('|').map(t=>'<p>'+t+'</p>').join('')+'<div class="task"><strong>'+q[0]+'</strong></div>':'<h2>'+q[0]+'</h2>'+(n===3?'<p>Eure Entscheidung gilt dem Versand am Freitag. Findet den passenden Beleg.</p>':''))+
+ '<div class="'+(n<2?'opts':'')+'">'+q[1].map((t,i)=>'<button class="answer" onclick="choose('+i+')">'+t+'</button>').join('')+'</div><div role="status" id="feedback"></div><div class="result"></div><details><summary>Tipp anzeigen</summary>'+q[3]+'</details>'
+ if(unlocked>n){
+ const a=box.querySelectorAll('.answer')
+ a.forEach(b=>b.disabled=true);a[q[2]].classList.add('ok')
+ box.querySelector('details').remove()
+ box.querySelector('.result').innerHTML=q[4]+(n<2?'<button class="primary" onclick="show('+(n+1)+')">'+(n?'Zusage prüfen':'Antwort lesen')+' →</button>':'')
+ if(n===3)box.insertAdjacentHTML('beforeend','<p><b>Für schnelle Teams</b><br>Herr Berger sagt „Super, dann kann ich am Samstag sicher mit dem Putter spielen!“ Was antwortet ihr ihm?</p>')
+ }
+ foot.innerHTML='<strong>Erkundungsbogen · Zeile A</strong><br>Was macht das Auftragsbüro? Was muss bis wann passieren?'+(unlocked===4?' Markiert ggf. F1 oder F2.':'')
+}
+function choose(i){
+ if(step!==unlocked)return
+ const q=qs[step],a=box.querySelectorAll('.answer')
+ if(i!==q[2]){a[i].classList.add('bad');a[i].disabled=true;document.getElementById('feedback').textContent=q[3];return}
+ unlocked++;show(step===2?3:step)
+}
+start()
+</script></html>

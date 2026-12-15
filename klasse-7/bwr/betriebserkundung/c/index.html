@@ -1,0 +1,36 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Puttwerk · Station C</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f1;color:#103c31;font:18px/1.4 -apple-system,Arial,sans-serif}header,nav,footer{display:flex;align-items:center;gap:12px}header{background:#103c31;color:white;padding:10px 4%;font-size:16px;letter-spacing:1px}header b{color:#d5ee89}header button{margin-left:auto;background:transparent;color:white;border:1px solid #90ab9e;font-size:15px}main{max-width:1180px;margin:16px auto;padding:0 3%}button,input{font:inherit;border:0;border-radius:12px;padding:12px 16px;min-height:48px;color:inherit;touch-action:manipulation}button{background:white;font-weight:650;cursor:pointer}button:active{opacity:.72}button:disabled{opacity:.55;cursor:default}nav button{flex:1}nav .current,.go{background:#11604a;color:white}section{margin:16px 0;background:white;overflow:hidden;border-radius:19px}#film:not([hidden]){display:grid;grid-template-columns:68% 32%;align-items:center;background:#081f1c}video{display:block;width:100%;aspect-ratio:16/9}aside{background:white;padding:22px;align-self:stretch}h2{font-size:25px;line-height:1.2;margin:5px 0 12px}small{font-size:13px;font-weight:bold;letter-spacing:1.3px}aside p{margin:10px 0}aside button{width:100%}.hint,footer{background:#fff5da;padding:14px 18px;border-radius:12px;font-size:16px}.hint{margin:13px 0}footer b{white-space:nowrap}#task{padding:24px}#options{display:grid;gap:9px;grid-template-columns:1fr 1fr}#options button{background:#edf4f0;text-align:left;border:2px solid #d5e5de}#options .selected{background:#d7f0cc;border-color:#86b986;opacity:1}input{width:112px;background:#edf4f0;margin-right:8px;border:2px solid #88a196}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}#msg{font-weight:600;color:#84480c}summary{cursor:pointer;margin-top:15px}button:focus-visible{outline:3px solid #ce8b21}
+@media(max-width:950px){#film:not([hidden]){display:block}aside{padding:16px}aside button{width:auto}aside p{display:inline}aside h2{display:inline;font-size:19px}aside small{display:none}.hint{padding:10px}body{font-size:16px}}@media(max-width:620px){#options{grid-template-columns:1fr}nav{gap:4px}nav button,header button{padding:6px;font-size:14px}header{font-size:13px}footer{display:block}footer b{display:block}}
+</style>
+<header><b>PUTTWERK</b> Station C<button onclick="restart()">↻ Neu starten</button></header>
+<main><nav><button onclick="show(0)">1 · Video</button><button onclick="show(1)">2 · Reihenfolge</button><button onclick="show(2)" disabled>3 · Dauer</button></nav>
+<section id="film"><video controls playsinline muted preload="metadata" poster="vorschau.jpg" src="daniela.mp4"></video><aside><small>FERTIGUNG</small><h2>Bei Daniela in der Werkstatt</h2><p>Achtet auf die Reihenfolge der Arbeitsschritte und die beiden Zeitangaben.</p><div class="hint">Schaut gemeinsam auf einem iPad. Lest die Untertitel mit. Wenn ihr Ton braucht, stellt ihn bitte ganz leise.</div><button class="go" onclick="show(1)">Zur Aufgabe →</button></aside></section>
+<section id="task" hidden><div id="body"></div><p id="msg" role="status"></p></section>
+<footer><b>Erkundungsbogen · C</b> Welche Schritte übernimmt die Fertigung? Wie lange dauern sie zusammen?</footer></main>
+<script>
+const el=id=>document.getElementById(id), v=document.querySelector('video'),tabs=document.querySelectorAll('nav button')
+const labels=['Schaft kürzen und in den Putterkopf einkleben','Griff befestigen und ausrichten','Maße, Verarbeitung und festen Sitz prüfen','Putter an den Versand weitergeben']
+let order=[],done=false
+function restart(){order=[];done=false;v.pause();v.currentTime=0;v.muted=true;show(0)}
+function show(n){
+ if(n===2&&order.length!==4)return
+ if(n)v.pause()
+ tabs.forEach((b,i)=>{b.className=i===n?'current':'';b.disabled=i===2&&order.length<4})
+ el('film').hidden=n!==0;el('task').hidden=!n;el('msg').textContent=''
+ if(n===1)draw()
+ if(n===2)time()
+}
+function draw(){
+ el('body').innerHTML='<small>MONTAGE UND QUALITÄTSKONTROLLE</small><h2>Was macht Daniela zuerst?</h2><p>Tippt die vier Schritte in der richtigen Reihenfolge an. Alle Bauteile sind schon da.</p><div id="options">'+[2,0,3,1].map(i=>'<button onclick="pick('+i+')" '+(order.includes(i)?'disabled class="selected">✓ '+(i+1)+' · ':'>')+labels[i]+'</button>').join('')+'</div>'+(order.length===4?'<div class="row"><strong>Richtig geordnet!</strong><button class="go" onclick="show(2)">Zur Dauer →</button></div>':'<details><summary>Tipp anzeigen</summary>Schaut ab Sekunde 36 noch einmal nach. Was verbindet Daniela zuerst?</details>')
+}
+function pick(i){
+ if(i!==order.length){el('msg').textContent=['Beginnt mit dem Teil, das Daniela auf die richtige Länge kürzt.','Noch fehlt ein Teil am Schaft.','Was muss Daniela vor der Übergabe kontrollieren?'][order.length]||'';return}
+ order.push(i);el('msg').textContent='';draw();tabs[2].disabled=order.length<4
+}
+function time(){
+ el('body').innerHTML=done?'<small>STATION C · GESCHAFFT</small><h2>65 Minuten bis zur Übergabe</h2><p>45 Minuten Montage + 20 Minuten Qualitätskontrolle = 65 Minuten.</p><p>Tragt eure Ergebnisse in Zeile C ein. Passt eine Beobachtung zu F1 oder F2?</p><div class="hint"><b>Für schnelle Teams</b><br>Ben schlägt vor, die Kontrolle aus Zeitgründen wegzulassen. Was würdet ihr ihm antworten? Nennt ein Beispiel aus dem Video.</div>':'<small>ZEITPLANUNG</small><h2>Wie lange braucht Daniela insgesamt?</h2><p>Rechnet vom Beginn der Montage bis zur Übergabe an den Versand.</p><form class="row" onsubmit="check();return false"><label><input id="mins" aria-label="Dauer in Minuten" type="number" inputmode="numeric" min="0" required>Minuten</label><button class="go">Prüfen</button></form><details><summary>Tipp anzeigen</summary>Addiert Montage und Qualitätskontrolle. Im Video hört und seht ihr die Zeiten ab Sekunde 47 und ab Minute 1:08.</details>'
+}
+function check(){let m=el('mins').value.trim();done=Number(m)===65;if(done){el('msg').textContent='';time()}else el('msg').textContent=m==='45'?'Die Montage stimmt. Wie lange dauert die Prüfung zusätzlich?':m==='20'?'Die Prüfung stimmt. Denkt auch an die Montage.':'Prüft die beiden Zeiten im Video. Die Verpackung gehört zum Versand.'}
+show(0)
+</script></html>
