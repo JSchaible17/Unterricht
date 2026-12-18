@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mündliche Abfrage · Die Rechtsordnung</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f4;color:#0f172a;font:18px/1.5 system-ui,sans-serif}header{background:#134e4a;border-bottom:4px solid #f59e0b;color:white}header>div,main{max-width:896px;margin:auto;padding:16px 20px}main{padding:36px 16px}article{background:white;border-top:4px solid #0f766e;border-radius:24px;padding:clamp(16px,4vw,40px);box-shadow:0 12px 30px #042f2e18}h1,p{margin:0 0 12px}h1{font-size:clamp(27px,4vw,36px);line-height:1.15;color:#042f2e;outline:none}.flex{display:flex;align-items:center;gap:12px}.flex-wrap{flex-wrap:wrap}.justify-between{justify-content:space-between}.grid{display:grid;gap:10px}.grid-cols-3{grid-template-columns:repeat(3,1fr)}.my-5{margin:20px 0}.text-xl{font-size:20px}.text-base,label{font-size:16px}.text-sm{font-size:14px}.text-left{text-align:left}.text-center{text-align:center}.font-semibold,strong,summary,label,.font-bold{font-weight:650}.text-teal-800{color:#115e59}.bg-teal-50,details{background:#f0fdfa;border-radius:14px;padding:12px 18px;margin:14px 0}.inline-block{display:inline-block;margin-top:0}.bg-teal-900{background:#134e4a;color:white;padding:16px;border-radius:14px;font-size:23px}.ring-1{border:1px solid #cbd5e1;border-radius:12px;padding:8px}.ring-1 p{margin:0}.bg-teal-700{color:white;background:#0f766e}button,textarea,input,fieldset{font:inherit;border:1px solid #94a3b8;background:white;color:inherit;padding:10px 15px;border-radius:12px;min-width:0}fieldset{margin:12px 0;padding-bottom:16px}legend{font-weight:600}button,summary{cursor:pointer}button{min-height:48px}button.bg-teal-800{background:#115e59;color:white}button[aria-pressed=true]{background:#ccfbf1;border-color:#0f766e;box-shadow:0 0 0 2px #0f766e;font-weight:bold}button:disabled{opacity:.5;cursor:default}input,textarea,progress{display:block;width:100%;margin-top:5px}progress{height:12px;accent-color:#0f766e;margin-bottom:20px}nav{margin-top:24px}.mt-3{margin-top:12px}.border-t{border-top:1px solid #cbd5e1;padding-top:12px}.min-w-20{min-width:80px}.min-w-12{min-width:48px}[role=alert]{color:#991b1b}.mb-5{margin-bottom:20px}@media(min-width:640px){.grid-cols-1{grid-template-columns:2fr 1fr}.grid-cols-3{grid-template-columns:repeat(6,1fr)}}@media(max-width:550px){main{padding:14px 8px}header>div{font-size:15px}.flex{gap:9px}fieldset,details{padding:10px}button{padding:9px 11px}}
+</style>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { -webkit-tap-highlight-color: transparent; }
+  button { touch-action: manipulation; }
+</style>
+</head>
+<body class="min-h-screen bg-stone-100 font-sans text-lg leading-relaxed text-slate-900 antialiased">
+
+<header class="border-b-4 border-amber-500 bg-teal-900 text-white">
+  <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4">
+    <strong class="text-lg">WR · Mündliche Abfrage</strong>
+    <span id="status" class="text-right text-base text-teal-100">Klasse 8</span>
+  </div>
+</header>
+
+<main class="mx-auto max-w-4xl px-4 py-6 sm:py-10">
+  <article id="app" class="rounded-3xl border-t-4 border-teal-700 bg-white p-6 shadow-xl shadow-teal-950/10 sm:p-10"></article>
+</main>
+
+<script>
+'use strict';
+
+// ---------------------------------------------------------------------------
+// Aufgaben, Lösungen und Punktverteilung lassen sich in diesem Block bearbeiten.
+// WR 8, Thema „Die Rechtsordnung“ (Musterlösung, Seite 1).
+//
+// Aufgabentypen:
+//   oral   – mündliche Antwort, die Lehrkraft bewertet je Kriterium
+//            (rubric: [{text, half}] – half: true erlaubt auch 0,5 Punkte)
+//   sort   – Zuordnung am Bildschirm (items → options, Lösung in keys)
+//   select – Auswahl am Bildschirm (Indizes der richtigen Aussagen in keys)
+// ---------------------------------------------------------------------------
+const config = {
+  "fach": "WR",
+  "jahrgang": "Klasse 8",
+  "thema": "Die Rechtsordnung",
+  "klasse": "8b",
+  "intro": "Erkläre, warum wir Recht brauchen. Beantworte die mündlichen Fragen und löse zwei Aufgaben am Bildschirm. Die Lehrkraft bewertet deine mündlichen Antworten."
+};
+const tasks = [
+  {
+    "title": "Die Rechtsordnung",
+    "type": "oral",
+    "max": 2,
+    "prompt": "Erkläre in eigenen Worten, was man unter einer Rechtsordnung versteht.",
+    "rubric": [
+      {
+        "text": "Sie umfasst die Gesamtheit aller Rechtsnormen. Auch „alle rechtlichen Regeln zusammen“ zählt. Für „alle Regeln“ ohne rechtlichen Bezug 0,5 P.",
+        "half": true
+      },
+      {
+        "text": "Diese Regeln gelten in einer bestimmten Gemeinschaft, zum Beispiel in einem Staat. „Bei uns in Deutschland gelten“ genügt.",
+        "half": false
+      }
+    ]
+  },
+  {
+    "title": "Regelwerke im Alltag",
+    "type": "sort",
+    "max": 3,
+    "prompt": "Ordne jeder Situation das passende Regelwerk aus dem Unterricht zu.",
+    "options": [
+      "StGB",
+      "StVO",
+      "Hausordnung"
+    ],
+    "items": [
+      "Kreuzung – Wer muss an der roten Ampel warten?",
+      "Schulkiosk – Wie sollen wir uns beim Anstehen verhalten?",
+      "Fahrradständer – Jemand stiehlt ein fremdes Fahrrad."
+    ],
+    "keys": [
+      "StVO",
+      "Hausordnung",
+      "StGB"
+    ]
+  },
+  {
+    "title": "Leas Fahrrad",
+    "type": "oral",
+    "max": 2,
+    "context": "Das Fahrrad am Fahrradständer gehört Lea. Ein Mitschüler möchte es ausleihen.",
+    "prompt": "Was darf Lea selbst entscheiden? Welche Pflicht haben die anderen?",
+    "rubric": [
+      {
+        "text": "Lea entscheidet, ob und wem sie ihr Fahrrad leiht.",
+        "half": false
+      },
+      {
+        "text": "Die anderen müssen Leas Eigentum respektieren. Auch „Sie dürfen das Fahrrad nicht ohne ihre Erlaubnis nehmen“ zählt.",
+        "half": false
+      }
+    ]
+  },
+  {
+    "title": "Gebot und Verbot",
+    "type": "oral",
+    "max": 2,
+    "prompt": "Erkläre den Unterschied zwischen einem Gebot und einem Verbot.",
+    "rubric": [
+      {
+        "text": "Ein Gebot schreibt eine Handlung vor. „Ich muss etwas tun.“",
+        "half": false
+      },
+      {
+        "text": "Ein Verbot verlangt, eine Handlung zu unterlassen. „Ich darf etwas Bestimmtes nicht tun.“",
+        "half": false
+      }
+    ]
+  },
+  {
+    "title": "An der Warteschlange",
+    "type": "select",
+    "max": 2,
+    "prompt": "Wähle die beiden Aussagen aus, die die Regeln richtig einordnen.",
+    "items": [
+      "„Stell dich hinten an.“ ist ein Gebot.",
+      "„Drängle dich nicht vor.“ ist ein Verbot.",
+      "„Stell dich hinten an.“ ist ein Verbot.",
+      "„Drängle dich nicht vor.“ ist ein Gebot."
+    ],
+    "keys": [
+      0,
+      1
+    ]
+  },
+  {
+    "title": "Funktionen des Rechts",
+    "type": "oral",
+    "max": 1,
+    "prompt": "Nenne die beiden Funktionen des Rechts, die wir besprochen haben.",
+    "rubric": [
+      {
+        "text": "Ordnungsfunktion und Schutzfunktion. Je richtigem Fachbegriff 0,5 P.",
+        "half": true
+      }
+    ]
+  },
+  {
+    "title": "Die rote Ampel",
+    "type": "oral",
+    "max": 2,
+    "context": "An einer Kreuzung zeigt die Ampel für Autos Rot. Fußgänger wollen die Straße überqueren.",
+    "prompt": "Erkläre beide Funktionen an dieser Ampel. Was bewirkt die Regel jeweils?",
+    "rubric": [
+      {
+        "text": "Ordnungsfunktion. Die Ampel regelt, wer warten muss. Dadurch ist der Ablauf vorhersehbar. Für das bloße Wiederholen der Haltepflicht 0,5 P.",
+        "half": true
+      },
+      {
+        "text": "Schutzfunktion. Wenn Autos halten, sinkt die Unfallgefahr für Fußgänger. Für „Die Ampel schützt“ ohne konkrete Gefahr oder geschützte Person 0,5 P.",
+        "half": true
+      }
+    ]
+  }
+];
+// Notenschlüssel in Prozent der Maximalpunktzahl (Standard: Note 1 ab 87 %, Note 4 ab 46 %).
+// Die Punktgrenzen werden daraus berechnet und auf den nächsten halben Punkt aufgerundet.
+const gradePercent = [87, 73, 60, 46, 32];
+
+// ---------------------------------------------------------------------------
+// Ab hier Programmlogik
+// ---------------------------------------------------------------------------
+const app = document.querySelector('#app');
+const status = document.querySelector('#status');
+const maximum = tasks.reduce((sum, task) => sum + task.max, 0);
+const gradeThresholds = gradePercent.map(percent => Math.ceil(maximum * percent / 100 * 2) / 2);
+const gradeFor = score => {
+  const match = gradeThresholds.findIndex(minimum => score >= minimum);
+  return match < 0 ? 6 : match + 1;
+};
+const format = value => value.toLocaleString('de-DE');
+const numberWord = n => ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf'][n] || String(n);
+
+let step = -1;
+let name = '';
+let className = config.klasse;
+let answers, manual, oralNotes, overrides, order;
+
+function resetState() {
+  answers = tasks.map(() => []);
+  manual = tasks.map(task => task.rubric?.map(() => null) || []);
+  oralNotes = tasks.map(() => '');
+  overrides = tasks.map(() => null);
+  // Reihenfolge der Aussagen bzw. Beschreibungen je Abfrage neu mischen
+  order = tasks.map(task => {
+    const indices = (task.items || []).map((_, index) => index);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    return indices;
+  });
+}
+resetState();
+
+// --- Tailwind-Klassen ------------------------------------------------------
+const CLS = {
+  meta: 'mb-2 text-base font-semibold text-teal-800',
+  h1: 'mb-4 text-3xl font-bold leading-tight tracking-tight text-teal-950 outline-none sm:text-4xl',
+  text: 'mb-3 text-xl',
+  intro: 'mb-4 inline-block rounded-xl bg-teal-50 px-3 py-1.5 font-bold text-teal-900',
+  context: 'my-4 rounded-2xl bg-teal-50 px-5 py-4 text-xl',
+  error: 'mt-3 font-medium text-red-800 empty:hidden',
+  button: 'min-h-12 cursor-pointer rounded-xl border border-slate-400 bg-white px-4 py-2.5 text-lg text-slate-900 ' +
+    'active:bg-slate-100 disabled:cursor-default disabled:opacity-50 ' +
+    'aria-pressed:border-teal-700 aria-pressed:bg-teal-100 aria-pressed:font-bold aria-pressed:ring-2 aria-pressed:ring-teal-700 ' +
+    'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600',
+  primary: 'min-h-12 cursor-pointer rounded-xl border border-teal-800 bg-teal-800 px-5 py-2.5 text-lg font-semibold text-white ' +
+    'active:bg-teal-900 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600',
+  fieldset: 'my-3 min-w-0 rounded-xl border border-slate-300 px-4 pb-4 pt-2',
+  legend: 'px-1 font-semibold',
+  choices: 'flex flex-wrap items-center gap-2',
+  stacked: 'grid gap-2.5',
+  details: 'my-4 rounded-2xl bg-teal-50 px-5 py-3',
+  summary: 'cursor-pointer py-1 font-semibold',
+  label: 'block text-base font-bold',
+  input: 'mt-1 block w-full rounded-xl border border-slate-400 bg-white px-3 py-2.5 text-lg outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-200',
+  nav: 'mt-6 flex flex-wrap items-center justify-between gap-3'
+};
+
+function el(tag, className = '', text = '') {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+function button(label, action, attrs = {}, primary = false) {
+  const element = el('button', primary ? CLS.primary : CLS.button, label);
+  element.type = 'button';
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+  element.addEventListener('click', action);
+  return element;
+}
+
+function heading(text, meta = '') {
+  app.replaceChildren();
+  if (meta) app.append(el('p', CLS.meta, meta));
+  const title = el('h1', CLS.h1, text);
+  title.tabIndex = -1;
+  app.append(title);
+  title.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+function paragraph(text, className = CLS.text) {
+  const element = el('p', className, text);
+  app.append(element);
+  return element;
+}
+
+// --- Startseite ------------------------------------------------------------
+function renderStart() {
+  status.textContent = config.jahrgang;
+  heading(config.thema, config.fach + ' · ' + config.jahrgang);
+  paragraph(tasks.length + ' Aufgaben · ' + maximum + ' Punkte', CLS.intro);
+  paragraph(config.intro);
+
+  const form = el('form');
+  const fields = el('div', 'my-5 grid grid-cols-1 gap-4 sm:grid-cols-3');
+
+  const nameGroup = el('div', 'sm:col-span-2');
+  const nameLabel = el('label', CLS.label, 'Name');
+  nameLabel.htmlFor = 'person';
+  const nameInput = el('input', CLS.input);
+  nameInput.id = 'person';
+  nameInput.autocomplete = 'off';
+  nameInput.maxLength = 70;
+  nameInput.placeholder = 'Vor- und Nachname';
+  nameGroup.append(nameLabel, nameInput);
+
+  const classGroup = el('div');
+  const classLabel = el('label', CLS.label, 'Klasse');
+  classLabel.htmlFor = 'classroom';
+  const classInput = el('input', CLS.input);
+  classInput.id = 'classroom';
+  classInput.autocomplete = 'off';
+  classInput.maxLength = 20;
+  classInput.placeholder = 'z. B. 8b';
+  classInput.value = className;
+  classGroup.append(classLabel, classInput);
+
+  fields.append(nameGroup, classGroup);
+  const start = el('button', CLS.primary, 'Abfrage starten');
+  form.append(fields, start);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    name = nameInput.value.trim();
+    className = classInput.value.trim();
+    step = 0;
+    renderTask();
+  });
+  app.append(form);
+}
+
+// --- Erwartungshorizont für sort/select -----------------------------------
+function solutionDetails(task) {
+  const details = el('details', CLS.details);
+  details.append(el('summary', CLS.summary, 'Lehrkraft · Lösung'));
+  const list = el('ul', 'mt-2 list-disc pl-6');
+  const lines = task.type === 'sort'
+    ? task.items.map((item, index) => item + ' → ' + task.keys[index])
+    : task.keys.map(index => task.items[index]);
+  for (const line of lines) list.append(el('li', '', line));
+  details.append(list);
+  return details;
+}
+
+function oralNoteField(index) {
+  const field = el('div', 'mt-3');
+  const label = el('label', CLS.label, 'Mündliche Antwort festhalten (optional)');
+  label.htmlFor = 'oral-note-' + index;
+  const note = el('textarea', CLS.input + ' resize-y');
+  note.id = label.htmlFor;
+  note.rows = 2;
+  note.maxLength = 1000;
+  note.value = oralNotes[index];
+  note.addEventListener('input', () => { oralNotes[index] = note.value; });
+  field.append(label, note);
+  return field;
+}
+
+// --- Aufgabenseite ---------------------------------------------------------
+function renderTask() {
+  const task = tasks[step];
+  status.textContent = 'Aufgabe ' + (step + 1) + ' von ' + tasks.length;
+  heading(task.title, (task.type === 'oral' ? 'Mündlich' : 'Am Bildschirm') + ' · ' + task.max + ' P');
+
+  const progress = el('progress', 'mb-5 block h-2.5 w-full accent-teal-700');
+  progress.max = tasks.length;
+  progress.value = step + 1;
+  progress.setAttribute('aria-label', status.textContent);
+  app.append(progress);
+
+  if (task.context) paragraph(task.context, CLS.context);
+  paragraph(task.prompt, CLS.text + ' font-semibold');
+  if (task.followUp) paragraph(task.followUp, CLS.text + ' font-semibold');
+
+  const error = el('p', CLS.error);
+  error.setAttribute('role', 'alert');
+
+  if (task.type === 'oral') {
+    const detail = el('details', CLS.details);
+    detail.open = manual[step].some(value => value !== null);
+    detail.append(el('summary', CLS.summary, 'Lehrkraft · Erwartungshorizont und Bewertung'));
+    task.rubric.forEach((criterion, index) => {
+      const field = el('fieldset', CLS.fieldset + ' bg-white');
+      field.append(el('legend', CLS.legend + ' text-base', criterion.text));
+      const choices = el('div', CLS.choices);
+      const steps = criterion.half && !task.wholePointsOnly ? [0, 0.5, 1] : [0, 1];
+      for (const point of steps) {
+        const choice = button(format(point) + (point === 1 ? ' Punkt' : ' Punkte'), () => {
+          manual[step][index] = point;
+          for (const entry of choices.children) entry.setAttribute('aria-pressed', entry === choice);
+          error.textContent = '';
+        }, { 'aria-pressed': manual[step][index] === point });
+        choices.append(choice);
+      }
+      field.append(choices);
+      detail.append(field);
+    });
+    detail.append(oralNoteField(step));
+    app.append(detail);
+  } else if (task.type === 'sort') {
+    for (const index of order[step]) {
+      const group = el('fieldset', CLS.fieldset);
+      group.append(el('legend', CLS.legend, task.items[index]));
+      const choices = el('div', CLS.choices);
+      for (const value of task.options) {
+        const choice = button(value, () => {
+          answers[step][index] = value;
+          for (const entry of choices.children) entry.setAttribute('aria-pressed', entry === choice);
+          error.textContent = '';
+        }, { 'aria-pressed': answers[step][index] === value });
+        choices.append(choice);
+      }
+      group.append(choices);
+      app.append(group);
+    }
+    app.append(solutionDetails(task));
+  } else {
+    const choices = el('div', CLS.stacked);
+    for (const index of order[step]) {
+      const choice = button(task.items[index], () => {
+        const selected = answers[step];
+        if (selected.includes(index)) {
+          selected.splice(selected.indexOf(index), 1);
+        } else if (selected.length < task.keys.length) {
+          selected.push(index);
+        } else {
+          error.textContent = 'Wähle zuerst eine markierte Aussage ab.';
+          return;
+        }
+        choice.setAttribute('aria-pressed', selected.includes(index));
+        error.textContent = '';
+      }, { 'aria-pressed': answers[step].includes(index) });
+      choice.classList.add('text-left');
+      choices.append(choice);
+    }
+    app.append(choices, solutionDetails(task));
+  }
+
+  app.append(error);
+  const nav = el('nav', CLS.nav);
+  const back = button('Zurück', () => { step -= 1; renderTask(); });
+  back.disabled = step === 0;
+  nav.append(back, button(step === tasks.length - 1 ? 'Auswertung öffnen' : 'Weiter', () => {
+    if (task.type === 'oral' && manual[step].includes(null)) {
+      app.querySelector('details').open = true;
+      error.textContent = 'Bitte für jedes Kriterium Punkte vergeben. Auch 0 Punkte sind möglich.';
+      return;
+    }
+    if (task.type === 'sort' && !task.items.every((_, index) => answers[step][index])) {
+      error.textContent = 'Ordne alle drei Situationen zu.';
+      return;
+    }
+    if (task.type === 'select' && answers[step].length !== task.keys.length) {
+      error.textContent = 'Wähle genau ' + numberWord(task.keys.length) + ' Aussagen aus.';
+      return;
+    }
+    step += 1;
+    if (step === tasks.length) renderResults();
+    else renderTask();
+  }, {}, true));
+  app.append(nav);
+}
+
+// --- Auswertung ------------------------------------------------------------
+function evidence(task, index) {
+  if (task.type === 'oral') {
+    return task.rubric.map((criterion, position) => ({
+      title: 'Kriterium ' + (position + 1),
+      description: criterion.text,
+      points: manual[index][position] ?? 0,
+      max: 1
+    }));
+  }
+  if (task.type === 'sort') {
+    return task.items.map((item, position) => ({
+      title: item,
+      description: 'Antwort: ' + (answers[index][position] || '-') + ' · Lösung: ' + task.keys[position],
+      points: Number(answers[index][position] === task.keys[position]),
+      max: 1
+    }));
+  }
+  return task.items.map((item, position) => {
+    const correct = task.keys.includes(position);
+    const chosen = answers[index].includes(position);
+    return {
+      title: item,
+      description: (chosen ? 'Gewählt' : 'Nicht gewählt') + ' · ' + (correct ? 'Zutreffend' : 'Nicht zutreffend'),
+      points: Number(correct && chosen),
+      max: Number(correct)
+    };
+  });
+}
+
+const basePoints = (task, index) => evidence(task, index).reduce((sum, item) => sum + item.points, 0);
+const points = (task, index) => overrides[index] ?? basePoints(task, index);
+
+function adjustment(task, index) {
+  const base = basePoints(task, index);
+  const delta = points(task, index) - base;
+  if (!delta) return '';
+  return 'Manuelle Korrektur der Aufgabensumme: ' + (delta > 0 ? '+' : '') + format(delta) +
+    ' P (ursprünglich ' + format(base) + ' P)';
+}
+
+function gradeRanges() {
+  return [1, 2, 3, 4, 5, 6].map(grade => {
+    const from = grade === 6 ? 0 : gradeThresholds[grade - 1];
+    const to = grade === 1 ? maximum : gradeThresholds[grade - 2] - 0.5;
+    return { grade, text: format(from) + ' – ' + format(to) };
+  });
+}
+
+function gradeScale() {
+  return gradeRanges().map(range => 'Note ' + range.grade + ': ' + range.text).join(' · ');
+}
+
+function renderResults() {
+  status.textContent = 'Auswertung';
+  heading(name ? 'Auswertung · ' + name : 'Auswertung', className ? 'Klasse ' + className : '');
+
+  const total = paragraph('', 'mb-4 rounded-2xl bg-teal-900 px-5 py-4 text-2xl font-bold text-white sm:text-3xl');
+  total.setAttribute('aria-live', 'polite');
+  const key = el('div', 'mb-5 grid grid-cols-3 gap-2 text-center sm:grid-cols-6');
+  const totalScore = () => tasks.reduce((sum, task, index) => sum + points(task, index), 0);
+  const updateTotal = () => {
+    const score = totalScore();
+    const grade = gradeFor(score);
+    total.textContent = format(score) + ' / ' + maximum + ' Punkte · Note ' + grade;
+    key.replaceChildren(...gradeRanges().map(range => {
+      const active = range.grade === grade;
+      const cell = el('div', 'rounded-xl px-1 py-2 ring-1 ' + (active ? 'bg-teal-700 text-white ring-teal-700' : 'ring-slate-300'));
+      cell.append(el('p', 'text-xl font-bold', String(range.grade)), el('p', 'text-sm tabular-nums', range.text));
+      return cell;
+    }));
+  };
+  updateTotal();
+  app.append(key);
+  paragraph('Die Punkte je Aufgabe lassen sich mit − und + korrigieren.', 'mb-2 text-base text-slate-600');
+
+  tasks.forEach((task, index) => {
+    const row = el('div', 'mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3');
+    const title = el('strong', '', (index + 1) + '. ' + task.title);
+    const score = el('div', 'flex items-center gap-2');
+    const value = el('strong', 'min-w-20 text-center tabular-nums');
+    const correction = el('p', 'mt-2 text-base font-semibold text-teal-800');
+    const increment = task.wholePointsOnly ? 1 : 0.5;
+    const change = delta => {
+      overrides[index] = Math.max(0, Math.min(task.max, points(task, index) + delta));
+      refresh();
+      updateTotal();
+    };
+    const minus = button('−', () => change(-increment), { 'aria-label': task.title + ' · Punkte senken' });
+    const plus = button('+', () => change(increment), { 'aria-label': task.title + ' · Punkte erhöhen' });
+    minus.classList.add('min-w-12');
+    plus.classList.add('min-w-12');
+    function refresh() {
+      const current = points(task, index);
+      value.textContent = format(current) + ' / ' + task.max;
+      minus.disabled = current === 0;
+      plus.disabled = current === task.max;
+      correction.textContent = adjustment(task, index);
+      correction.hidden = !correction.textContent;
+    }
+    refresh();
+    score.append(minus, value, plus);
+    row.append(title, score);
+
+    const detail = el('details', CLS.details + ' !my-2');
+    detail.append(el('summary', CLS.summary + ' text-base', 'Antworten und Einzelpunkte ansehen'));
+    if (task.type === 'oral') detail.append(oralNoteField(index));
+    const list = el('ul', 'mt-3 grid gap-3 text-base');
+    for (const item of evidence(task, index)) {
+      const metric = item.max ? format(item.points) + ' / ' + item.max + ' P' : '0 P';
+      list.append(el('li', 'border-l-4 border-slate-300 pl-3', item.title + ' · ' + item.description + ' · ' + metric));
+    }
+    detail.append(list, correction);
+    app.append(row, detail);
+  });
+
+  const nav = el('nav', CLS.nav);
+  nav.append(button('Zurück zu den Aufgaben', () => {
+    overrides = tasks.map(() => null);
+    step = tasks.length - 1;
+    renderTask();
+  }));
+  const right = el('div', 'flex flex-wrap gap-3');
+  right.append(button('PDF herunterladen', () => downloadPdf(totalScore()), {}, true));
+  right.append(button('Neue Abfrage', () => {
+    if (!window.confirm('Neue Abfrage starten und diese Auswertung verwerfen?')) return;
+    step = -1;
+    name = '';
+    resetState();
+    renderStart();
+  }));
+  nav.append(right);
+  app.append(nav);
+}
+
+// --- PDF-Export ------------------------------------------------------------
+function downloadPdf(score) {
+  // Standard-PDF-Schrift mit WinAnsi; alle PDF-Objekte bleiben ASCII-codiert.
+  const winAnsi = { '€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94,
+    '•': 0x95, '–': 0x96, '—': 0x97, 'Š': 0x8a, 'š': 0x9a, 'Ž': 0x8e, 'ž': 0x9e, 'Œ': 0x8c, 'œ': 0x9c, '−': 0x2d };
+  function hex(text) {
+    return Array.from(text.normalize('NFC').replace(/→/g, '->'), character => {
+      const code = winAnsi[character] ?? character.codePointAt(0);
+      return (code >= 32 && code <= 255 ? code : 63).toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  const pages = [];
+  let stream = '';
+  let y;
+  function newPage() {
+    if (stream) pages.push(stream);
+    stream = '0.08 0.24 0.22 rg 44 799 507 4 re f\n';
+    y = 778;
+    line(config.fach + ' | Mündliche Abfrage · ' + config.thema, 13, true);
+    line('Name: ' + (name || '-') + '    Klasse: ' + (className || '-'), 10);
+    line('Seite ' + (pages.length + 1), 9);
+    y -= 13;
+  }
+
+  function line(text, size = 10, bold = false, indent = 0) {
+    // Vor dem Zeichnen vorsichtig umbrechen, auch lange Notizen ohne Leerzeichen.
+    const limit = Math.floor((507 - indent) / (size * 0.6));
+    const chunks = text.split(/\r?\n/).flatMap(part =>
+      part.match(new RegExp('.{1,' + limit + '}(?:\\s|$)|.{1,' + limit + '}', 'gu')) || ['']);
+    for (const chunk of chunks) {
+      if (y < 48) newPage();
+      stream += 'BT /' + (bold ? 'B' : 'R') + ' ' + size +
+        ' Tf 1 0 0 1 ' + (44 + indent) + ' ' + y + ' Tm <' + hex(chunk.trim()) + '> Tj ET\n';
+      y -= size + 5;
+    }
+  }
+
+  newPage();
+  line('Auswertung · ' + new Date().toLocaleDateString('de-DE'), 14, true);
+  line(format(score) + ' / ' + maximum + ' Punkte · Note ' + gradeFor(score), 17, true);
+  line('Notenschlüssel: ' + gradeScale());
+  y -= 14;
+
+  tasks.forEach((task, index) => {
+    if (y < 150) newPage();
+    line((index + 1) + '. ' + task.title + '  |  ' + format(points(task, index)) +
+      ' / ' + task.max + ' Punkte', 13, true);
+    if (task.context) line(task.context);
+    line(task.prompt, 10, true);
+    if (task.followUp) line(task.followUp, 10, true);
+    if (task.type === 'oral') {
+      line('Mündliche Antwort: ' + (oralNotes[index].trim() || 'Nicht festgehalten.'));
+    }
+    for (const item of evidence(task, index)) {
+      const metric = item.max ? format(item.points) + ' / ' + item.max + ' P' : '0 P';
+      if (y < 85) newPage();
+      line(metric + ' | ' + item.title, 10, true, 10);
+      line(item.description, 10, false, 10);
+      y -= 3;
+    }
+    const correction = adjustment(task, index);
+    if (correction) line(correction, 10, true);
+    y -= 12;
+  });
+  pages.push(stream);
+
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [' + pages.map((_, index) => (5 + index * 2) + ' 0 R').join(' ') +
+      '] /Count ' + pages.length + ' >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+  ];
+  for (const page of pages) {
+    const contentId = objects.length + 2;
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources ' +
+      '<< /Font << /R 3 0 R /B 4 0 R >> >> /Contents ' + contentId + ' 0 R >>');
+    objects.push('<< /Length ' + page.length + ' >>\nstream\n' + page + 'endstream');
+  }
+  let pdf = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((object, index) => {
+    offsets.push(pdf.length);
+    pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+  });
+  const xref = pdf.length;
+  pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+  for (const offset of offsets) pdf += String(offset).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+  const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+  const link = document.createElement('a');
+  link.href = url;
+  const fileName = name.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}-]+/gu, '_').replace(/^_+|_+$/g, '');
+  link.download = 'Abfrage' + (fileName ? '_' + fileName : '') + '.pdf';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+renderStart();
+</script>
+</body>
+</html>
